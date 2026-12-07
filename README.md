@@ -1,6 +1,6 @@
 # TSUVIRA
 
-**YOUR NEXT DESTINATION, DISCOVERED!**
+**YOUR NEXT DESTINATION, DISCOVERED.**
 
 Tsuvira is an evolving travel-discovery and destination recommendation platform designed to help travellers find destinations aligned with their departure origin, travel dates, available time, total per-person budget, travel companions, primary motivation, preferred surroundings, desired experiences, travel rhythm, and non-negotiable constraints.
 

@@ -53,7 +53,7 @@ export function HeroSection() {
           <h1 className="font-display text-4xl font-medium leading-[1.03] tracking-tight text-[#FAF7F2] sm:text-6xl lg:text-[4.25rem]">
             YOUR NEXT DESTINATION,{" "}
             <span className="italic font-normal text-[#E9DFD1]">
-              DISCOVERED!
+              DISCOVERED.
             </span>
           </h1>
 

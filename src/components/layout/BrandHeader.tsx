@@ -30,12 +30,12 @@ export function BrandHeader({
         className
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
         <Link
           href="/"
           aria-label="TSUVIRA home"
           className={cn(
-            "group inline-flex items-center gap-3 rounded-md py-1.5 transition-opacity focus-visible:outline-none focus-visible:ring-2",
+            "group inline-flex min-w-0 items-center gap-2.5 rounded-md py-1.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 sm:gap-3",
             isOverlay
               ? "focus-visible:ring-[#F7F4EE]/70"
               : "focus-visible:ring-ring"
@@ -44,7 +44,7 @@ export function BrandHeader({
           <span
             aria-hidden="true"
             className={cn(
-              "flex size-7 items-center justify-center rounded-full border transition-colors",
+              "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors",
               isOverlay
                 ? "border-[#F7F4EE]/30 bg-[#F7F4EE]/10 text-[#F7F4EE] group-hover:border-[#F7F4EE]/60"
                 : "border-primary/20 bg-primary/5 text-primary group-hover:border-primary/45"
@@ -62,12 +62,16 @@ export function BrandHeader({
               <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span className="font-display text-xl font-semibold tracking-[0.22em] sm:text-[1.35rem]">
+          <span className="font-display text-lg font-semibold tracking-[0.18em] sm:text-[1.35rem] sm:tracking-[0.22em]">
             TSUVIRA
           </span>
         </Link>
 
-        {rightSlot ? <div className="flex items-center">{rightSlot}</div> : null}
+        {rightSlot ? (
+          <div className="flex shrink-0 items-center whitespace-nowrap">
+            {rightSlot}
+          </div>
+        ) : null}
       </div>
     </header>
   );

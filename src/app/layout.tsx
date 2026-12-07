@@ -29,7 +29,7 @@ const tsuviraMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "TSUVIRA — Your Next Destination, Discovered!",
+    default: "TSUVIRA — Your Next Destination, Discovered.",
     template: "%s · TSUVIRA",
   },
   description:

@@ -55,7 +55,7 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[11rem_1fr]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[10rem_1fr]">
         <div className="space-y-1.5">
           <Label
             htmlFor="budget-currency-select"
@@ -75,7 +75,9 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
             >
               {CURRENCY_OPTIONS.map((currency) => (
                 <option key={currency.code} value={currency.code}>
-                  {currency.code} ({currency.symbol}) — {currency.name}
+                  {currency.code === currency.symbol
+                    ? currency.code
+                    : `${currency.code} (${currency.symbol})`}
                 </option>
               ))}
             </select>

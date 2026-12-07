@@ -48,13 +48,13 @@ export function QuestionShell({
       <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(23,29,26,0.04),0_18px_48px_-24px_rgba(23,29,26,0.14)] sm:p-8 lg:p-10">
         {/* Top bar: 10-segment progress bar + step readout */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          <div className="flex items-center justify-between gap-3">
+            <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:tracking-[0.18em]">
               {formattedStep} — {question.title}
             </span>
             <span
               aria-label={`Question ${question.stepNumber} of ${DISCOVERY_QUESTIONS.length}`}
-              className="font-mono text-xs font-medium tracking-wider text-foreground"
+              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium tracking-wider text-foreground"
             >
               {formattedStep} / {totalFormatted}
             </span>

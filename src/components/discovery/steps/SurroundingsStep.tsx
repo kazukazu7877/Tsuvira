@@ -41,7 +41,7 @@ export function SurroundingsStep({ value, onChange }: SurroundingsStepProps) {
       <ChoiceCards
         aria-label="Preferred surroundings"
         aspect="16 / 10"
-        className="grid-cols-2 lg:grid-cols-4"
+        className="grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4"
       >
         {SURROUNDINGS_OPTIONS.map((option) => {
           const selected = value.includes(option.value);
