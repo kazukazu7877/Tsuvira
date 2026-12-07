@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-tsuvira-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tsuvira-display), Georgia, serif;
+  --font-heading: var(--font-tsuvira-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-tsuvira-mono), ui-monospace, monospace;
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-pine: var(--pine);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.85);
+}
+
+:root {
+  --background: #f7f4ee;
+  --foreground: #171d1a;
+  --card: #fcfbf8;
+  --card-foreground: #171d1a;
+  --popover: #fcfbf8;
+  --popover-foreground: #171d1a;
+  --primary: #1f3a32;
+  --primary-foreground: #faf7f2;
+  --secondary: #ece7dd;
+  --secondary-foreground: #171d1a;
+  --muted: #ece7dd;
+  --muted-foreground: #58615b;
+  --accent: #b85d3b;
+  --accent-foreground: #faf7f2;
+  --destructive: #b43e2d;
+  --border: #dfd8ca;
+  --input: #d2cab9;
+  --ring: #1f3a32;
+
+  --terracotta: #b85d3b;
+  --terracotta-soft: #f4e6df;
+  --pine: #1f3a32;
+  --radius: 0.75rem;
+}
+
+@keyframes tsuvira-blur-focus {
+  0% {
+    opacity: 0;
+    filter: blur(var(--blur-amount, 6px));
+    transform: translate3d(
+      var(--blur-offset-x, 0px),
+      var(--blur-offset-y, 0px),
+      0
+    );
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tsuvira-blur-word {
+  display: inline-block;
+  opacity: 0;
+  animation-name: tsuvira-blur-focus;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+  will-change: opacity, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsuvira-blur-word {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
