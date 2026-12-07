@@ -18,9 +18,9 @@ interface ReviewScreenProps {
 }
 
 /**
- * Dedicated editorial review screen after Question 10.
- * Not numbered as an 11th question; presents all ten answers cleanly
- * on the warm alabaster canvas without redundant badges or boxed cards.
+ * Separate editorial review screen after Question 10.
+ * Not numbered as an eleventh question; displays all ten answers cleanly
+ * on Limestone paper with Newsreader headings and restrained dividers.
  */
 export function ReviewScreen({
   draft,
@@ -35,18 +35,18 @@ export function ReviewScreen({
       aria-labelledby="review-screen-heading"
       className="mx-auto w-full max-w-[44rem]"
     >
-      <EditorialReveal delayMs={0} distanceY={10}>
+      <EditorialReveal delay={0} distanceY={10}>
         <div className="space-y-3 border-b border-border pb-7">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+          <p className="text-xs font-medium tracking-[0.12em] text-primary">
             Final review
           </p>
           <h1
             id="review-screen-heading"
-            className="font-display text-[2.1rem] font-medium leading-[1.1] tracking-tight text-foreground sm:text-[2.75rem]"
+            className="font-display text-[2.25rem] font-normal leading-[1.1] tracking-[-0.015em] text-foreground sm:text-[2.85rem]"
           >
             Review your journey brief
           </h1>
-          <p className="max-w-xl text-[15px] leading-relaxed text-foreground-secondary">
+          <p className="max-w-xl text-base leading-relaxed text-foreground-secondary">
             Look over the details you shared below. You can adjust any answer
             before continuing.
           </p>
@@ -61,18 +61,18 @@ export function ReviewScreen({
           return (
             <EditorialReveal
               key={question.id}
-              delayMs={40 + index * tsuviraMotion.reviewItemStaggerMs}
-              distanceY={8}
+              delay={0.04 + index * tsuviraMotion.reviewItemStagger}
+              distanceY={6}
             >
-              <div className="flex flex-col gap-2.5 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-4.5">
+              <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-4.5">
                 <div className="min-w-0 space-y-1">
-                  <dt className="flex items-baseline gap-2.5 text-[13px] font-medium text-foreground-secondary">
+                  <dt className="flex items-baseline gap-2.5 text-sm font-medium text-foreground-secondary">
                     <span className="tabular-nums text-muted-foreground">
                       {padded}
                     </span>
                     <span>{question.title}</span>
                   </dt>
-                  <dd className="text-[15.5px] font-medium leading-snug text-foreground">
+                  <dd className="text-[16px] font-medium leading-snug text-foreground">
                     {summaryItems.join(" · ")}
                   </dd>
                 </div>
@@ -83,7 +83,7 @@ export function ReviewScreen({
                   size="sm"
                   onClick={() => onEditQuestion(index)}
                   aria-label={`Edit ${question.title}`}
-                  className="h-9 self-start rounded-full px-3 text-xs font-medium text-primary transition-colors duration-180 hover:bg-primary/8 hover:text-primary-hover sm:shrink-0"
+                  className="h-9 self-start rounded-full px-3 text-xs font-medium text-primary transition-colors duration-160 hover:bg-selection-bg hover:text-primary-hover sm:shrink-0"
                 >
                   <Pencil className="size-3.5" />
                   <span>Edit</span>
@@ -98,20 +98,20 @@ export function ReviewScreen({
         <p
           role="alert"
           aria-live="polite"
-          className="mt-5 border-l-2 border-destructive pl-3.5 text-[13px] font-medium text-destructive"
+          className="mt-5 border-l-2 border-destructive pl-3.5 text-sm font-medium text-destructive"
         >
           {submitError}
         </p>
       ) : null}
 
-      <EditorialReveal delayMs={320} distanceY={8}>
+      <EditorialReveal delay={0.32} distanceY={8}>
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 sm:mt-8">
           <Button
             type="button"
             variant="outline"
             onClick={onBackToLastQuestion}
             disabled={isSubmitting}
-            className="h-11 rounded-full border-border-strong/75 bg-transparent px-5 text-sm font-medium text-foreground transition-all duration-180 hover:border-foreground/40 hover:bg-background-secondary active:scale-[0.985]"
+            className="h-11 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
           >
             <ArrowLeft className="size-4" />
             <span>Back</span>
@@ -121,11 +121,11 @@ export function ReviewScreen({
             type="button"
             onClick={onSubmit}
             disabled={isSubmitting}
-            className="h-12 rounded-full bg-primary px-7 text-sm font-semibold tracking-wide text-primary-foreground transition-all duration-180 hover:bg-primary-hover active:scale-[0.985]"
+            className="h-12 rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
           >
             <Compass className="size-4" />
             <span>
-              {isSubmitting ? "Preparing your brief..." : "Discover my destinations"}
+              {isSubmitting ? "Exploring matches..." : "Discover my destinations"}
             </span>
           </Button>
         </div>

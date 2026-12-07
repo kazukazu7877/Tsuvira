@@ -23,9 +23,8 @@ interface QuestionShellProps {
 }
 
 /**
- * Editorial single-question stage inspired by @aadixc0de's Questionnaire pattern.
- * Replaces heavy floating SaaS cards with quiet paper surfaces, generous negative space,
- * 10-segment progress tracking, BlurText heading animation, and directional step motion.
+ * Quiet Cartography single-question stage inspired by @aadixc0de's Questionnaire.
+ * Sits directly on the Limestone paper canvas without floating card borders.
  */
 export function QuestionShell({
   question,
@@ -49,9 +48,9 @@ export function QuestionShell({
       className="mx-auto w-full max-w-[44rem]"
     >
       {/* Top progress header */}
-      <div className="space-y-3.5">
+      <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 text-[13px] font-medium text-foreground-secondary">
+          <span className="min-w-0 text-sm font-medium text-foreground-secondary">
             <span className="tabular-nums text-muted-foreground">
               {formattedStep}
             </span>
@@ -60,7 +59,7 @@ export function QuestionShell({
           </span>
           <span
             aria-label={`Question ${question.stepNumber} of ${DISCOVERY_QUESTIONS.length}`}
-            className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums tracking-wide text-foreground-secondary"
+            className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-foreground-secondary"
           >
             {formattedStep} / {totalFormatted}
           </span>
@@ -84,13 +83,13 @@ export function QuestionShell({
                 aria-label={`Question ${item.stepNumber}: ${item.title}${isCurrent ? " (current)" : ""}`}
                 aria-current={isCurrent ? "step" : undefined}
                 className={cn(
-                  "h-1.5 w-full rounded-full transition-all duration-300 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "h-1.5 w-full rounded-full transition-colors duration-240 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isCurrent
-                    ? "bg-accent"
+                    ? "bg-primary"
                     : isCompleted
-                      ? "bg-primary hover:bg-primary-hover"
+                      ? "bg-primary/55 hover:bg-primary/80"
                       : isUnlocked
-                        ? "bg-primary/35 hover:bg-primary/55"
+                        ? "bg-primary/25 hover:bg-primary/45"
                         : "cursor-not-allowed bg-border"
                 )}
               />
@@ -114,11 +113,11 @@ export function QuestionShell({
             distance={0}
             loop={false}
             as="h1"
-            className="font-display text-[2rem] font-medium leading-[1.12] tracking-tight text-foreground sm:text-[2.65rem]"
+            className="font-display text-[2.15rem] font-normal leading-[1.12] tracking-[-0.015em] text-foreground sm:text-[2.75rem]"
           />
         </div>
 
-        <p className="max-w-xl text-[14.5px] leading-relaxed text-foreground-secondary sm:text-[15.5px]">
+        <p className="max-w-xl text-[15px] leading-relaxed text-foreground-secondary sm:text-base">
           {question.description}
         </p>
       </div>
@@ -137,19 +136,19 @@ export function QuestionShell({
         <p
           role="alert"
           aria-live="polite"
-          className="mt-5 border-l-2 border-destructive pl-3.5 text-[13px] font-medium text-destructive"
+          className="mt-5 border-l-2 border-destructive pl-3.5 text-sm font-medium text-destructive"
         >
           {validationError}
         </p>
       ) : null}
 
       {/* Back & Continue navigation */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/85 pt-6 sm:mt-10">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 sm:mt-10">
         <Button
           type="button"
           variant="outline"
           onClick={onBack}
-          className="h-11 rounded-full border-border-strong/75 bg-transparent px-5 text-sm font-medium text-foreground transition-all duration-180 hover:border-foreground/40 hover:bg-background-secondary active:scale-[0.985]"
+          className="h-11 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
         >
           <ArrowLeft className="size-4" />
           <span>{stepIndex === 0 ? "Home" : "Back"}</span>
@@ -161,7 +160,7 @@ export function QuestionShell({
               type="button"
               variant="ghost"
               onClick={onReturnToReview}
-              className="h-11 rounded-full px-4 text-sm font-medium text-primary transition-colors duration-180 hover:bg-primary/8"
+              className="h-11 rounded-full px-4 text-sm font-medium text-primary transition-colors duration-160 hover:bg-selection-bg"
             >
               Back to review
             </Button>
@@ -170,7 +169,7 @@ export function QuestionShell({
           <Button
             type="button"
             onClick={onContinue}
-            className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-all duration-180 hover:bg-primary-hover active:scale-[0.985]"
+            className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
           >
             <span>Continue</span>
             <ArrowRight className="size-4" />

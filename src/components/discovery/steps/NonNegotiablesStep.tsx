@@ -86,7 +86,7 @@ export function NonNegotiablesStep({
         className="space-y-3 border-t border-border/80 pt-5"
       >
         <div className="flex items-center gap-2">
-          <CloudSun aria-hidden="true" className="size-4 text-accent" />
+          <CloudSun aria-hidden="true" className="size-4 text-primary" />
           <h2
             id="group-weather-climate"
             className="text-sm font-semibold text-foreground"
@@ -119,7 +119,7 @@ export function NonNegotiablesStep({
                 className={cn(
                   "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2 text-left text-[13.5px] font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                   selected
-                    ? "border-accent bg-accent text-accent-foreground"
+                    ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
                 )}
               >

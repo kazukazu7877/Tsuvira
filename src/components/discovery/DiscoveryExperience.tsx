@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
-import { BrandHeader } from "@/components/layout/BrandHeader";
+import { useRouteTransition } from "@/components/layout/AppShell";
 import { QuestionShell } from "@/components/discovery/QuestionShell";
 import { ReviewScreen } from "@/components/discovery/ReviewScreen";
 import { BudgetStep } from "@/components/discovery/steps/BudgetStep";
@@ -39,8 +38,9 @@ type DiscoveryViewMode = "question" | "review";
 
 /**
  * Stateful client orchestrator for `/discover`.
- * Subscribes to discovery session version so clicking "Start a new discovery"
- * cleanly resets to Question 01 even when Next.js <Activity> keeps routes mounted.
+ * Operates inside the persistent `AppShell` header and preserves in-progress
+ * answers across ordinary logo-to-home navigation while resetting cleanly when
+ * "Start a new discovery" increments the session key.
  */
 export function DiscoveryExperience() {
   const sessionVersion = useSyncExternalStore(
@@ -53,7 +53,7 @@ export function DiscoveryExperience() {
 }
 
 function DiscoveryExperienceInner() {
-  const router = useRouter();
+  const { navigate } = useRouteTransition();
   const [draft, setDraft] = useState<DiscoveryDraft>(INITIAL_DISCOVERY_DRAFT);
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
@@ -83,7 +83,7 @@ function DiscoveryExperienceInner() {
   function handleBack() {
     setValidationError(null);
     if (stepIndex === 0) {
-      router.push("/");
+      navigate("/");
       return;
     }
     setDirection("backward");
@@ -171,7 +171,7 @@ function DiscoveryExperienceInner() {
     try {
       const response = await requestDestinationRecommendations(outcome.profile);
       savePendingDiscoveryProfile(response.profile);
-      router.push("/recommendations");
+      navigate("/recommendations");
     } catch {
       setSubmitError(
         "Unable to continue right now. Please try again in a moment."
@@ -293,56 +293,40 @@ function DiscoveryExperienceInner() {
     }
   }
 
-  const headerStatus =
-    viewMode === "review"
-      ? "Journey review"
-      : `Step ${String(activeQuestion.stepNumber).padStart(2, "0")} of ${DISCOVERY_QUESTIONS.length}`;
-
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <BrandHeader
-        variant="editorial"
-        rightSlot={
-          <span className="text-xs font-medium tabular-nums tracking-wide text-muted-foreground">
-            {headerStatus}
-          </span>
-        }
-      />
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
-        {viewMode === "review" ? (
-          <ReviewScreen
-            draft={draft}
-            isSubmitting={isSubmitting}
-            submitError={submitError}
-            onEditQuestion={handleEditFromReview}
-            onBackToLastQuestion={() => {
-              setDirection("backward");
-              setEditingFromReview(false);
-              setStepIndex(DISCOVERY_QUESTIONS.length - 1);
-              setViewMode("question");
-            }}
-            onSubmit={handleSubmitProfile}
-          />
-        ) : (
-          <QuestionShell
-            question={activeQuestion}
-            stepIndex={stepIndex}
-            furthestAccessibleStep={furthestAccessibleStep}
-            direction={direction}
-            validationError={validationError}
-            editingFromReview={
-              editingFromReview && areAllRequiredQuestionsValid(draft)
-            }
-            onSelectStep={handleSelectStep}
-            onBack={handleBack}
-            onContinue={handleContinue}
-            onReturnToReview={handleReturnToReview}
-          >
-            {renderActiveQuestionControls()}
-          </QuestionShell>
-        )}
-      </main>
-    </div>
+    <main className="mx-auto flex w-full max-w-[74rem] flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+      {viewMode === "review" ? (
+        <ReviewScreen
+          draft={draft}
+          isSubmitting={isSubmitting}
+          submitError={submitError}
+          onEditQuestion={handleEditFromReview}
+          onBackToLastQuestion={() => {
+            setDirection("backward");
+            setEditingFromReview(false);
+            setStepIndex(DISCOVERY_QUESTIONS.length - 1);
+            setViewMode("question");
+          }}
+          onSubmit={handleSubmitProfile}
+        />
+      ) : (
+        <QuestionShell
+          question={activeQuestion}
+          stepIndex={stepIndex}
+          furthestAccessibleStep={furthestAccessibleStep}
+          direction={direction}
+          validationError={validationError}
+          editingFromReview={
+            editingFromReview && areAllRequiredQuestionsValid(draft)
+          }
+          onSelectStep={handleSelectStep}
+          onBack={handleBack}
+          onContinue={handleContinue}
+          onReturnToReview={handleReturnToReview}
+        >
+          {renderActiveQuestionControls()}
+        </QuestionShell>
+      )}
+    </main>
   );
 }

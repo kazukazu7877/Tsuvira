@@ -1,10 +1,9 @@
-import { RouteTransition } from "@/components/motion/MotionPrimitives";
+import { PageEntrance } from "@/components/motion/MotionPrimitives";
 
 /**
- * App Router template remounting on route change to provide a subtle,
- * non-blocking 280ms transition between `/`, `/discover`, `/recommendations`,
- * and `/destinations/[slug]`.
+ * App Router template serving as the single page-content entrance owner
+ * underneath the persistent `BrandHeader` in `AppShell`.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <RouteTransition>{children}</RouteTransition>;
+  return <PageEntrance>{children}</PageEntrance>;
 }

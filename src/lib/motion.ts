@@ -1,38 +1,49 @@
 /**
- * Centralised Tsuvira Motion Tokens
+ * Centralised Tsuvira Motion System
  *
- * Pure server- and client-safe constants for durations, easing curves,
- * entrance presets, and stagger intervals.
+ * Restrained, predictable durations and easing curves shared across
+ * route navigation, hero cartography, questionnaire steps, and controls.
+ * Never uses spring bouncing, elastic overshoot, or competing animations.
  */
+
 export const tsuviraMotion = {
   durations: {
-    instant: 0,
-    fast: 180,
-    base: 280,
-    editorial: 460,
-    heroImage: 950,
+    control: 0.16,
+    selection: 0.18,
+    content: 0.24,
+    question: 0.28,
+    routeExit: 0.14,
+    routeEnter: 0.26,
+    heroReveal: 0.7,
+    atlasLine: 0.85,
   },
   easings: {
-    editorial: "cubic-bezier(0.22, 1, 0.36, 1)",
-    standard: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-    exit: "cubic-bezier(0.4, 0, 1, 1)",
+    entrance: [0.22, 1, 0.36, 1] as const,
+    exit: [0.4, 0, 1, 1] as const,
+    interaction: [0.2, 0.7, 0.2, 1] as const,
   },
-  distances: {
-    routeY: 6,
-    revealY: 12,
-    stepX: 16,
-    ctaHoverY: -2,
+  variants: {
+    route: {
+      initial: { opacity: 0, y: 6 },
+      animate: { opacity: 1, y: 0 },
+      exit: { opacity: 0, y: -4 },
+    },
+    editorialReveal: {
+      initial: { opacity: 0, y: 10 },
+      animate: { opacity: 1, y: 0 },
+    },
+    imageReveal: {
+      initial: { opacity: 0, scale: 1.025 },
+      animate: { opacity: 1, scale: 1 },
+    },
   },
-  landingStaggerMs: {
-    image: 0,
-    wordmark: 90,
-    eyebrow: 170,
-    tagline: 240,
-    copy: 340,
-    cta: 430,
-    attribution: 520,
+  landingStagger: {
+    atlas: 0.04,
+    headline: 0.08,
+    copy: 0.18,
+    cta: 0.26,
   },
-  reviewItemStaggerMs: 32,
+  reviewItemStagger: 0.03,
   blurText: {
     effect: "focus" as const,
     animateBy: "words" as const,

@@ -124,8 +124,8 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
         </div>
       </div>
 
-      {/* Quiet editorial left-ruled scope note instead of a heavy boxed container */}
-      <div className="border-l-2 border-accent/65 pl-4 text-[13px] leading-relaxed text-foreground-secondary">
+      {/* Quiet editorial left-ruled scope note */}
+      <div className="border-l-2 border-primary/50 pl-4 text-sm leading-relaxed text-foreground-secondary">
         <p className="font-medium text-foreground">
           Covers your main trip costs per person
         </p>

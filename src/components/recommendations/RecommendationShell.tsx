@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { ArrowLeft, Compass } from "lucide-react";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 import { EditorialReveal } from "@/components/motion/MotionPrimitives";
 import { buttonVariants } from "@/components/ui/button";
 import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
@@ -19,9 +19,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Customer-facing `/recommendations` presentation.
- * Intentionally omits internal pipeline stage terminology, scoring internals,
- * and JSON debugging views. Accurately communicates the current V1 state
- * without fabricating destinations, prices, or unsupported data promises.
+ * Uses restrained Newsreader + Source Sans 3 hierarchy on Limestone paper,
+ * keeps internal engineering details hidden, and communicates honestly.
  */
 export function RecommendationShell() {
   const [response, setResponse] =
@@ -63,32 +62,30 @@ export function RecommendationShell() {
   if (!response) {
     return (
       <div className="mx-auto w-full max-w-[44rem]">
-        <EditorialReveal delayMs={0} distanceY={10}>
+        <EditorialReveal delay={0} distanceY={10}>
           <section aria-labelledby="recommendation-empty-heading">
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
-              Travel discovery
-            </p>
             <h1
               id="recommendation-empty-heading"
-              className="mt-3 font-display text-[2.2rem] font-medium leading-[1.1] tracking-tight text-foreground sm:text-[2.85rem]"
+              className="font-display text-[2.25rem] font-normal leading-[1.1] tracking-[-0.015em] text-foreground sm:text-[2.85rem]"
             >
               Begin with your travel brief
             </h1>
-            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-foreground-secondary">
-              Share your starting point, travel dates, budget, companions and the
-              kind of journey you&apos;re picturing across ten brief questions.
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground-secondary">
+              Answer ten brief questions about when you hope to travel, your
+              budget, companions and surroundings so Tsuvira can look for
+              destinations that suit your journey.
             </p>
             <div className="mt-8">
-              <Link
+              <TransitionLink
                 href="/discover"
                 className={cn(
                   buttonVariants({ variant: "default" }),
-                  "h-12 rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground transition-all duration-180 hover:bg-primary-hover active:scale-[0.985]"
+                  "h-12 rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
                 )}
               >
                 <Compass className="size-4" />
                 <span>Start discovery</span>
-              </Link>
+              </TransitionLink>
             </div>
           </section>
         </EditorialReveal>
@@ -98,34 +95,27 @@ export function RecommendationShell() {
 
   return (
     <div className="mx-auto w-full max-w-[44rem] space-y-12">
-      {/* Honest primary outcome */}
-      <EditorialReveal delayMs={0} distanceY={10}>
+      <EditorialReveal delay={0} distanceY={10}>
         <section aria-labelledby="recommendation-ready-heading">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
-            Tsuvira travel brief
-          </p>
           <h1
             id="recommendation-ready-heading"
-            className="mt-3 font-display text-[2.25rem] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[3rem]"
+            className="font-display text-[2.25rem] font-normal leading-[1.08] tracking-[-0.015em] text-foreground sm:text-[3rem]"
           >
             Your travel brief is ready
           </h1>
-          <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-foreground-secondary sm:text-[16.5px]">
+          <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-foreground-secondary">
             We&apos;ve brought together the preferences you&apos;ve shared to
             create a clearer picture of the journey you&apos;re looking for.
-            Personalised destination matching is the next part of
-            Tsuvira&apos;s development.
           </p>
         </section>
       </EditorialReveal>
 
-      {/* Editorial summary of the user's submitted brief */}
       <section aria-labelledby="your-travel-brief-heading" className="space-y-2">
-        <EditorialReveal delayMs={80} distanceY={8}>
-          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-3">
+        <EditorialReveal delay={0.06} distanceY={8}>
+          <div className="border-b border-border pb-3">
             <h2
               id="your-travel-brief-heading"
-              className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-secondary"
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary"
             >
               YOUR TRAVEL BRIEF
             </h2>
@@ -143,17 +133,17 @@ export function RecommendationShell() {
             return (
               <EditorialReveal
                 key={question.id}
-                delayMs={110 + index * tsuviraMotion.reviewItemStaggerMs}
+                delay={0.08 + index * tsuviraMotion.reviewItemStagger}
                 distanceY={6}
               >
                 <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[13.5rem_1fr] sm:items-baseline sm:gap-6 sm:py-4">
-                  <dt className="flex items-baseline gap-2.5 text-[13px] font-medium text-foreground-secondary">
+                  <dt className="flex items-baseline gap-2.5 text-sm font-medium text-foreground-secondary">
                     <span className="tabular-nums text-muted-foreground">
                       {padded}
                     </span>
                     <span>{question.title}</span>
                   </dt>
-                  <dd className="text-[15px] font-medium leading-snug text-foreground">
+                  <dd className="text-[15.5px] font-medium leading-snug text-foreground">
                     {summaryItems.join(" · ")}
                   </dd>
                 </div>
@@ -162,49 +152,46 @@ export function RecommendationShell() {
           })}
         </dl>
 
-        <EditorialReveal delayMs={380} distanceY={8}>
+        <EditorialReveal delay={0.34} distanceY={8}>
           <div className="pt-5">
-            <Link
+            <TransitionLink
               href="/discover"
-              onClick={() => {
+              onNavigateClick={() => {
                 clearPendingDiscoveryProfile();
                 triggerDiscoveryReset();
               }}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-11 rounded-full border-border-strong/75 bg-transparent px-6 text-sm font-medium text-foreground transition-all duration-180 hover:border-foreground/40 hover:bg-background-secondary active:scale-[0.985]"
+                "h-11 rounded-full border-border-strong bg-transparent px-6 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
               )}
             >
               <ArrowLeft className="size-4" />
               <span>Start a new discovery</span>
-            </Link>
+            </TransitionLink>
           </div>
         </EditorialReveal>
       </section>
 
-      {/* Natural editorial explanation */}
-      <EditorialReveal delayMs={420} distanceY={8}>
+      <EditorialReveal delay={0.38} distanceY={8}>
         <section
           aria-labelledby="how-we-understand-heading"
           className="border-t border-border pt-8"
         >
           <h2
             id="how-we-understand-heading"
-            className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-[1.75rem]"
+            className="font-display text-2xl font-normal tracking-[-0.01em] text-foreground sm:text-[1.85rem]"
           >
-            How we understand your travel preferences
+            Your travel preferences, thoughtfully considered
           </h2>
-          <div className="mt-3 max-w-xl space-y-3 text-[15px] leading-relaxed text-foreground-secondary">
+          <div className="mt-3 max-w-xl space-y-3 text-base leading-relaxed text-foreground-secondary">
             <p>
-              Every journey is different. The details you share help us
-              understand the kind of experience you&apos;re looking for.
+              Your answers help us understand the journey you have in mind —
+              from when you can travel and what you would like to spend to the
+              places, experiences and pace you enjoy.
             </p>
             <p>
-              We bring together practical considerations such as your travel
-              dates, available time, budget and essential requirements with the
-              experiences, surroundings and travel pace you enjoy. Together,
-              these details help guide us towards destinations that make sense
-              for your journey.
+              We bring these details together when exploring destinations that
+              may suit your plans.
             </p>
           </div>
         </section>

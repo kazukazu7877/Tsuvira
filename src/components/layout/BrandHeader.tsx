@@ -1,77 +1,79 @@
-import Link from "next/link";
+"use client";
+
+import { Suspense } from "react";
+import { usePathname } from "next/navigation";
+import { TransitionLink } from "@/components/layout/TransitionLink";
 import { cn } from "@/lib/utils";
 
-interface BrandHeaderProps {
-  /** Visual variant for dark hero overlay vs light editorial surfaces */
-  variant?: "overlay" | "editorial";
-  /** Optional right-side contextual slot */
-  rightSlot?: React.ReactNode;
-  className?: string;
+function getRouteContextLabel(pathname: string): string | null {
+  if (pathname === "/discover") return "Discovery";
+  if (pathname === "/recommendations") return "Travel brief";
+  if (pathname.startsWith("/destinations/")) return "Destination guide";
+  return null;
+}
+
+function RouteContextLabel() {
+  const pathname = usePathname();
+  const contextLabel = getRouteContextLabel(pathname);
+
+  if (!contextLabel) return null;
+
+  return (
+    <span className="shrink-0 text-[13px] font-medium text-foreground-secondary">
+      {contextLabel}
+    </span>
+  );
 }
 
 /**
- * Refined TSUVIRA wordmark and minimal horizon emblem.
- * Keeps top navigation uncluttered and adapts cleanly from overlay to paper grounds.
+ * Persistent TSUVIRA editorial header mounted once in `AppShell`.
+ * Keeps logo geometry, hairline rhythm, and wordmark completely stationary
+ * across internal route transitions.
  */
-export function BrandHeader({
-  variant = "editorial",
-  rightSlot,
-  className,
-}: BrandHeaderProps) {
-  const isOverlay = variant === "overlay";
-
+export function BrandHeader({ className }: { className?: string }) {
   return (
     <header
       className={cn(
-        "w-full",
-        isOverlay
-          ? "text-hero-ink"
-          : "border-b border-border/75 bg-background/90 text-foreground backdrop-blur-sm",
+        "sticky top-0 z-30 w-full border-b border-border/80 bg-background/95 text-foreground backdrop-blur-xs",
         className
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:h-18 sm:px-8 lg:px-12">
-        <Link
+      <div className="mx-auto flex h-16 max-w-[74rem] items-center justify-between gap-4 px-5 sm:h-[4.25rem] sm:px-8 lg:px-12">
+        <TransitionLink
           href="/"
           aria-label="TSUVIRA home"
-          className={cn(
-            "group inline-flex min-w-0 items-center gap-2.5 rounded-md py-1.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 sm:gap-3",
-            isOverlay
-              ? "focus-visible:ring-hero-ink/70"
-              : "focus-visible:ring-ring"
-          )}
+          className="group inline-flex min-w-0 items-center gap-3 rounded-sm py-1.5 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <span
             aria-hidden="true"
-            className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
-              isOverlay
-                ? "border-hero-ink/30 bg-hero-canvas/35 text-hero-ink group-hover:border-hero-ink/65"
-                : "border-primary/25 bg-primary/5 text-primary group-hover:border-primary/50"
-            )}
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card text-primary transition-colors duration-200 group-hover:border-primary"
           >
             <svg
               viewBox="0 0 24 24"
               fill="none"
               className="size-3.5"
               stroke="currentColor"
-              strokeWidth={1.6}
+              strokeWidth={1.5}
             >
-              <path d="M3 15.5h18" strokeLinecap="round" />
-              <path d="M7.5 15.5a4.5 4.5 0 0 1 9 0" strokeLinecap="round" />
-              <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="12" r="7.5" strokeOpacity="0.45" />
+              <path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3" />
+              <circle
+                cx="12"
+                cy="12"
+                r="1.4"
+                fill="var(--aged-highlight)"
+                stroke="none"
+              />
             </svg>
           </span>
-          <span className="font-display text-lg font-semibold tracking-[0.2em] sm:text-[1.35rem] sm:tracking-[0.24em]">
+          <span className="font-display text-xl font-medium tracking-[0.18em] text-foreground sm:text-[1.4rem]">
             TSUVIRA
           </span>
-        </Link>
+        </TransitionLink>
 
-        {rightSlot ? (
-          <div className="flex shrink-0 items-center whitespace-nowrap">
-            {rightSlot}
-          </div>
-        ) : null}
+        <Suspense fallback={null}>
+          <RouteContextLabel />
+        </Suspense>
       </div>
     </header>
   );

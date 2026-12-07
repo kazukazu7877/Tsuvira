@@ -1,84 +1,107 @@
 "use client";
 
-import { type CSSProperties, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { tsuviraMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+/**
+ * Single page-level entrance wrapper used by `src/app/template.tsx`.
+ * Coordinates cleanly with `AppShell`'s exit transition without remounting
+ * the shared `<BrandHeader />`.
+ */
+export function PageEntrance({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
 
-function subscribeReducedMotion(onStoreChange: () => void): () => void {
-  if (typeof window === "undefined" || !window.matchMedia) {
-    return () => {};
-  }
-  const media = window.matchMedia(REDUCED_MOTION_QUERY);
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
-}
-
-function getReducedMotionSnapshot(): boolean {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
-export function usePrefersReducedMotion(): boolean {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    () => false
+  return (
+    <motion.div
+      initial={
+        prefersReduced ? { opacity: 1, y: 0 } : tsuviraMotion.variants.route.initial
+      }
+      animate={tsuviraMotion.variants.route.animate}
+      transition={{
+        duration: prefersReduced ? 0 : tsuviraMotion.durations.routeEnter,
+        ease: tsuviraMotion.easings.entrance,
+      }}
+      className={cn("flex flex-1 flex-col", className)}
+    >
+      {children}
+    </motion.div>
   );
 }
 
 interface EditorialRevealProps {
   children: React.ReactNode;
-  delayMs?: number;
+  delay?: number;
   distanceY?: number;
   className?: string;
 }
 
 /**
- * Staggered editorial opacity + Y-settle reveal using centralised motion tokens.
- * Animation runs via CSS keyframes so initial paint is never interaction-blocked
- * and `prefers-reduced-motion` is respected immediately.
+ * Restrained opacity + vertical settle for editorial headlines, summaries, and results.
  */
 export function EditorialReveal({
   children,
-  delayMs = 0,
-  distanceY = tsuviraMotion.distances.revealY,
+  delay = 0,
+  distanceY = 10,
   className,
 }: EditorialRevealProps) {
-  const style = {
-    animationDelay: `${delayMs}ms`,
-    "--reveal-y": `${distanceY}px`,
-  } as CSSProperties;
+  const prefersReduced = useReducedMotion();
 
   return (
-    <div className={cn("tsuvira-editorial-reveal", className)} style={style}>
+    <motion.div
+      initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: distanceY }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: prefersReduced ? 0 : tsuviraMotion.durations.content,
+        delay: prefersReduced ? 0 : delay,
+        ease: tsuviraMotion.easings.entrance,
+      }}
+      className={className}
+    >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
 interface ImageRevealProps {
   children: React.ReactNode;
-  delayMs?: number;
+  delay?: number;
   className?: string;
 }
 
 /**
- * Reusable subtle scale + opacity image reveal for hero and future destination imagery.
+ * Reusable image reveal preset reserved for destination photography (e.g., Horizon).
  */
 export function ImageReveal({
   children,
-  delayMs = 0,
+  delay = 0,
   className,
 }: ImageRevealProps) {
+  const prefersReduced = useReducedMotion();
+
   return (
-    <div
-      className={cn("tsuvira-image-settle", className)}
-      style={{ animationDelay: `${delayMs}ms` }}
+    <motion.div
+      initial={
+        prefersReduced
+          ? { opacity: 1, scale: 1 }
+          : tsuviraMotion.variants.imageReveal.initial
+      }
+      animate={tsuviraMotion.variants.imageReveal.animate}
+      transition={{
+        duration: prefersReduced ? 0 : tsuviraMotion.durations.heroReveal,
+        delay: prefersReduced ? 0 : delay,
+        ease: tsuviraMotion.easings.entrance,
+      }}
+      className={className}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -90,7 +113,7 @@ interface DirectionalStepTransitionProps {
 }
 
 /**
- * Direction-aware entrance wrapper for questionnaire steps and review state.
+ * Direction-aware entrance wrapper for questionnaire answer controls.
  */
 export function DirectionalStepTransition({
   stepKey,
@@ -98,33 +121,23 @@ export function DirectionalStepTransition({
   children,
   className,
 }: DirectionalStepTransitionProps) {
+  const prefersReduced = useReducedMotion();
+  const offsetX = direction === "backward" ? -14 : 14;
+
   return (
-    <div
+    <motion.div
       key={stepKey}
-      className={cn(
-        direction === "backward"
-          ? "tsuvira-step-backward"
-          : "tsuvira-step-forward",
-        className
-      )}
+      initial={
+        prefersReduced ? { opacity: 1, x: 0 } : { opacity: 0, x: offsetX }
+      }
+      animate={{ opacity: 1, x: 0 }}
+      transition={{
+        duration: prefersReduced ? 0 : tsuviraMotion.durations.question,
+        ease: tsuviraMotion.easings.entrance,
+      }}
+      className={className}
     >
       {children}
-    </div>
-  );
-}
-
-interface RouteTransitionProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-/**
- * Consistent brief opacity + 6px vertical settle across App Router navigations.
- */
-export function RouteTransition({ children, className }: RouteTransitionProps) {
-  return (
-    <div className={cn("tsuvira-route-enter flex flex-1 flex-col", className)}>
-      {children}
-    </div>
+    </motion.div>
   );
 }
