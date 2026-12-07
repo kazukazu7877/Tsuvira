@@ -71,7 +71,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handlePathnameChange = useCallback(
     (nextPathname: string) => {
-      setCurrentPath(nextPathname);
+      setCurrentPath((prevPath) => {
+        if (prevPath !== nextPathname && typeof window !== "undefined") {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+        return nextPathname;
+      });
       setExitingFrom((prev) => (prev && prev !== nextPathname ? null : prev));
     },
     []

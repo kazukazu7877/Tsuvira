@@ -153,6 +153,8 @@ export interface DiscoveryDraft {
 /** Fully validated, typed discovery profile passed to the recommendation service boundary. */
 export interface DiscoveryProfile {
   departureLocation: string;
+  departureCountryIso?: string;
+  departureCountryName?: string;
   travelWindow: TravelWindowAnswer;
   duration: DurationOption;
   budget: BudgetAnswer & {

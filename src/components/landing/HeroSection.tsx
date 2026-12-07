@@ -18,7 +18,7 @@ export function HeroSection() {
         {/* Left editorial typography & primary action */}
         <div className="max-w-2xl space-y-5 sm:space-y-6">
           <EditorialReveal delay={stagger.headline} distanceY={12}>
-            <h1 className="font-display text-[2.65rem] font-normal leading-[0.98] tracking-[-0.02em] text-foreground sm:text-[4rem] lg:text-[4.85rem] xl:text-[5.25rem]">
+            <h1 className="font-display text-[2.3rem] min-[375px]:text-[2.65rem] font-normal leading-[0.98] tracking-[-0.02em] text-foreground sm:text-[4rem] lg:text-[4.85rem] xl:text-[5.25rem]">
               YOUR NEXT
               <br />
               DESTINATION,{" "}

@@ -2,31 +2,32 @@
 
 **YOUR NEXT DESTINATION, DISCOVERED.**
 
-Tsuvira is an evolving travel-discovery and destination recommendation platform designed to help travellers find destinations aligned with their departure origin, travel dates, available time, total per-person budget, travel companions, primary motivation, preferred surroundings, desired experiences, travel rhythm, and non-negotiable constraints.
+Tsuvira is an AI-powered travel discovery and destination recommendation platform designed to help travellers find destinations aligned with their departure origin, travel dates, available time, per-person budget, travel companions, primary motivation, preferred surroundings, desired experiences, travel rhythm, and non-negotiable constraints.
 
 ## Current Development Stage
 
-**V1 Foundation** — Core application setup, editorial landing experience, ten-question guided discovery flow, typed discovery profile handoff, and architectural boundaries for recommendations and destination detail pages.
+**Milestone 2 — Quiet Cartography Identity & Verified Destination Intelligence**
 
-## Implemented Features (V1 Foundation)
+Tsuvira combines a bespoke editorial interface (**Limestone, Ink & Atlantic** with `Newsreader` + `Source Sans 3`) and a persistent single-header motion architecture with a deterministic, provenance-backed 24-destination recommendation engine.
 
-- **Editorial Landing Page (`/`):** TSUVIRA wordmark, official tagline, purposeful supporting copy, verified Lofoten hero imagery, and an isolated temporary `START` action leading to `/discover`.
-- **Guided Discovery Questionnaire (`/discover`):** Ten structured questions presented one step at a time with:
-  - Ten-segment progress indicator with forward-jump prevention over unanswered required steps.
-  - React Bits `BlurText`-inspired word-focus heading transitions respecting `prefers-reduced-motion`.
-  - Free-text origin (`Starting point`), mutually exclusive `Flexible` vs. month picks (`Travel window`), single-choice selectors (`Available time`, `Travel companions`, `Primary motivation`, `Travel rhythm`), structured numeric currency + scope explanation (`Budget`), Panel Choice Cards-inspired terrain cards limited to two picks (`Preferred surroundings`), compact multi-select limited to three picks (`Desired experiences`), and optional grouped `Non-negotiables` with mutually exclusive `Domestic only` / `International only` scope.
-  - Back navigation preserving answers and a dedicated **Review** screen with per-question editing and the **Discover my destinations** handoff action.
-- **Typed Profile & Service Boundaries (`src/lib/discovery/`, `src/lib/recommendations/`):** Strongly typed `DiscoveryProfile` validation and a four-stage recommendation workflow contract (`Apply hard constraints` -> `Calculate preference compatibility` -> `Rank eligible destinations` -> `Return top five destinations`).
-- **Route Architecture Foundations:** `/recommendations` service-boundary inspection screen and `/destinations/[slug]` route shell reserved for future destination pages.
+## Implemented Features
 
-## Planned Development Milestones
-
-The following capabilities are **not yet implemented** in V1 and are planned for subsequent milestones:
-
-- **Verified Destination Catalogue & Matching Engine:** Integrating a real, verified destination dataset to execute hard-constraint filtering, compatibility scoring, and top-five destination ranking.
-- **Horizon Destination Experience (`/destinations/[slug]`):** Integrating the original Horizon destination-detail layout and editorial content.
-- **Original Custom `START` Action:** Swapping the isolated temporary button in `src/components/landing/StartActionButton.tsx` with the final liquid-gradient component source.
-- **Live Travel Intelligence:** Connecting real-time destination data and AI-assisted curation once a verified backend integration is configured.
+- **Quiet Cartography Visual Identity (`/`):**
+  - Persistent single-instance header (`BrandHeader` mounted inside `AppShell`) eliminating header unmount/remount flicker during navigation back to home.
+  - Bespoke vector contour artwork (`OpenAtlasIllustration`) on `#F3F1EA` limestone canvas with exact tagline `YOUR NEXT DESTINATION, DISCOVERED.` and an isolated `START` action leading to `/discover`.
+- **Guided Discovery Questionnaire (`/discover`):**
+  - Ten finalised questions presented one step at a time with directional transitions (`motion/react` + reduced-motion compliance) and a ten-segment progress indicator with forward-jump protection.
+  - Origin validation (`Q01`) resolving departure inputs deterministically to ISO 3166-1 alpha-2 country codes (`src/lib/discovery/origin-resolver.ts`) while asking for clarification on ambiguous or state-only entries rather than guessing from IP/location.
+  - Structured selection constraints across travel months vs `Flexible`, duration brackets, multi-currency total budget per person (excluding shopping), up to 2 surroundings, up to 3 experiences, travel rhythm, and optional mutually exclusive `Domestic only` / `International only`, climate, and mobility/environment filters.
+- **Verified Starter Catalogue & Source Provenance (`src/data/destinations/`, `src/lib/destinations/`):**
+  - 24 curated starter destinations spanning India and major global regions, backed by a registered provenance manifest (WMO World Weather Information Service normals, national met services via Wikipedia WeatherBox, official tourism portals, and Wikipedia/GeoNames geography).
+  - Explicit `DataQuality` tracking (`verified`, `indicative`, `unknown`) so missing or unverified fields—such as unverified step-free access or unpriced return airfares—remain explicitly `unknown` rather than fabricated.
+- **Deterministic Matching Engine (`src/lib/recommendations/`):**
+  - Origin-relative domestic/international checks, monthly climate thresholds evaluated against selected travel months, strict `step-free-low-walking` verification rejecting unknown/limited entries, seasonal crowd filtering, and pluggable `TravelCostProvider` / `RouteFeasibilityProvider` interfaces.
+  - Separates indicative daily on-location spending from unpriced origin return transport while ruling out destinations whose verified on-location minimum alone exceeds the budget.
+  - Normalised centralised weighting with coverage tracking, deterministic `slug` tie-breaking, honest `< 5` and `0` match handling, and consumer-friendly reasons free of internal formulas or scores.
+- **Recommendations & Destination Dossiers (`/recommendations`, `/destinations/[slug]`):**
+  - Editorial ranked shortlist paired with a full travel brief review and per-destination pages presenting climatology, practical terrain/accessibility notes, indicative spending context, and referenced external sources.
 
 ## Technology Stack
 
@@ -34,40 +35,42 @@ The following capabilities are **not yet implemented** in V1 and are planned for
 - **UI Library:** React 19
 - **Language:** TypeScript (`strict`)
 - **Styling:** Tailwind CSS v4 + centralised tokens in `src/lib/design-tokens.ts`
+- **Motion:** `motion` (`motion/react` with `<MotionConfig reducedMotion="user">`)
 - **Component Primitives:** shadcn/ui (`base-nova`, `@base-ui/react`, `lucide-react`)
-- **Linting:** ESLint (`eslint-config-next`)
+- **Linting & Testing:** ESLint (`eslint-config-next`) and Node built-in test runner (`node:test`)
 
 ## Project Structure
 
 ```text
 public/
   images/
-    hero-lofoten.jpg          # Local verified hero photograph
+    hero-lofoten.jpg          # Retained CC BY-SA 4.0 Lofoten photograph (unused on `/` editorial hero)
 src/
   app/
-    template.tsx              # Consistent App Router route transition wrapper
-    page.tsx                  # Landing page (`/`)
-    discover/
-      page.tsx                # Ten-question guided discovery flow (`/discover`)
-    recommendations/
-      page.tsx                # Customer-facing travel brief & recommendation route (`/recommendations`)
-    destinations/
-      [slug]/
-        page.tsx              # Reserved destination-detail route (`/destinations/[slug]`)
+    layout.tsx                # Root Newsreader + Source Sans 3 fonts and persistent AppShell
+    template.tsx              # Coordinated App Router page entrance wrapper
+    page.tsx                  # Editorial landing page (`/`)
+    discover/page.tsx         # Ten-question guided discovery flow (`/discover`)
+    recommendations/page.tsx  # Ranked recommendations & travel brief (`/recommendations`)
+    destinations/[slug]/page.tsx # Verified destination guide & source provenance (`/destinations/[slug]`)
   components/
     ui/                       # shadcn/ui primitives
-    layout/                   # Shared TSUVIRA header/wordmark
-    motion/                   # Reusable reveal, image settle, route, and directional step primitives
-    landing/                  # Editorial hero and isolated START action button
+    layout/                   # Persistent BrandHeader, AppShell transition coordinator, TransitionLink
+    motion/                   # Unified motion primitives & reduced-motion support
+    landing/                  # Editorial hero, OpenAtlasIllustration SVG, isolated START button
     discovery/                # BlurText, ChoiceCards, QuestionShell, ReviewScreen, 10 steps
-    recommendations/          # Customer-facing travel brief summary
-    destinations/             # Horizon destination route foundation
+    recommendations/          # Consumer-facing recommendation shortlist & travel brief
+    destinations/             # Destination dossier & graceful fallback for unlisted slugs
+  data/
+    destinations/             # Curated verified starter dataset & registered source manifest
   lib/
-    utils.ts                  # Classname utilities
-    design-tokens.ts          # Centralised colours, typography, spacing, radii, and shadows
-    motion.ts                 # Centralised durations, easing curves, stagger, and reduced-motion hooks
-    discovery/                # Typed profile, finalised 10 questions, config, and validation
-    recommendations/          # Recommendation pipeline interfaces, scoring stubs, and service boundary
+    design-tokens.ts          # Limestone, Ink & Atlantic palette and typographic scale
+    motion.ts                 # Centralised durations, easings, and stagger tokens
+    discovery/                # Question definitions, origin ISO resolver, config, and validation
+    destinations/             # Destination types, quality rules, provenance validation, repository helpers
+    recommendations/          # Weights config, cost/route provider boundaries, constraints, scoring, service
+tests/
+  tsuvira.test.mjs            # Deterministic questionnaire, origin, filtering, scoring & ranking tests
 ```
 
 ## Getting Started
@@ -91,16 +94,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Linting & Production Build
+### Verification, Linting & Production Build
 
 ```bash
+npm test
 npm run lint
 npm run build
 npm run start
 ```
 
-## Image Attribution & Component Notes
+## Provenance & Component Notes
 
-- **Hero Photography:** `public/images/hero-lofoten.jpg` — *Landscape of Strømsnes at Sundstraumen, Flakstadøya, Lofoten, Norway, 2015 April* by Simo Räsänen ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Landscape_of_Str%C3%B8msnes_at_Sundstraumen,_Flakstad%C3%B8ya,_Lofoten,_Norway,_2015_April.jpg)), licensed under **Creative Commons Attribution-Share Alike 4.0 International (CC BY-SA 4.0)**.
-- **Landing `START` Button:** [src/components/landing/StartActionButton.tsx](src/components/landing/StartActionButton.tsx) holds a clean temporary placeholder component pending the original liquid-gradient component source.
-- **No Synthetic Data:** `/recommendations` and `/destinations/[slug]` intentionally avoid invented destination lists, fabricated prices, or mock ratings.
+- **Authoritative Sources:** Geographical coordinates, elevations, and monthly climatology figures in `src/data/destinations/` trace directly to WMO World Weather Information Service city normals, cited met-office WeatherBox records, and official civic/tourism portals listed in `src/data/destinations/sources.ts`.
+- **Return Transport & Live Availability:** `TravelCostProvider` and transfer counts in `RouteFeasibilityProvider` remain unconfigured (`unknown`) by default until a real fare/route integration is supplied.
+- **Landing `START` Button:** [src/components/landing/StartActionButton.tsx](file:///C:/Users/Krishiv/OneDrive/Desktop/TSUVIRA/src/components/landing/StartActionButton.tsx) preserves an isolated boundary where the final custom liquid-gradient component source can be swapped in directly.

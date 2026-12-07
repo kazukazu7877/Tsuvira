@@ -21,6 +21,7 @@ import type {
   OptionMeta,
   QuestionId,
 } from "@/lib/discovery/types";
+import { resolveOriginLocation } from "@/lib/discovery/origin-resolver";
 
 export interface StepValidationResult {
   valid: boolean;
@@ -33,11 +34,11 @@ export function validateQuestionStep(
 ): StepValidationResult {
   switch (questionId) {
     case "starting-point": {
-      const trimmed = draft.departureLocation.trim();
-      if (trimmed.length < 2) {
+      const origin = resolveOriginLocation(draft.departureLocation);
+      if (!origin.resolved) {
         return {
           valid: false,
-          message: "Please enter your departure city and country to continue.",
+          message: origin.message,
         };
       }
       return { valid: true };
@@ -222,8 +223,16 @@ export function buildValidatedDiscoveryProfile(
     return { ok: false, errors };
   }
 
+  const origin = resolveOriginLocation(draft.departureLocation);
+
   const profile: DiscoveryProfile = {
-    departureLocation: draft.departureLocation.trim(),
+    departureLocation: origin.normalizedInput,
+    ...(origin.resolved
+      ? {
+          departureCountryIso: origin.countryIso,
+          departureCountryName: origin.countryName,
+        }
+      : {}),
     travelWindow: {
       months: draft.travelWindow.flexible ? [] : [...draft.travelWindow.months],
       flexible: draft.travelWindow.flexible,
