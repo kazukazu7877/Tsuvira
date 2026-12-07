@@ -2,34 +2,36 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, Compass, Layers } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Compass } from "lucide-react";
+import { EditorialReveal } from "@/components/motion/MotionPrimitives";
 import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
-import { RECOMMENDATION_WORKFLOW_STAGES } from "@/lib/recommendations/scoring";
+import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
+import { formatQuestionAnswerSummary } from "@/lib/discovery/validation";
+import { tsuviraMotion } from "@/lib/motion";
 import {
   clearPendingDiscoveryProfile,
   readPendingDiscoveryProfile,
   requestDestinationRecommendations,
+  triggerDiscoveryReset,
 } from "@/lib/recommendations/service";
 import type { RecommendationServiceResponse } from "@/lib/recommendations/types";
+import { cn } from "@/lib/utils";
 
 /**
- * Client boundary for `/recommendations`.
- * Displays the validated DiscoveryProfile handed off from `/discover` and documents
- * the 4-stage recommendation pipeline without inventing mock destinations or prices.
+ * Customer-facing `/recommendations` presentation.
+ * Intentionally omits internal pipeline stage terminology, scoring internals,
+ * and JSON debugging views. Accurately communicates the current V1 state
+ * without fabricating destinations, prices, or unsupported data promises.
  */
 export function RecommendationShell() {
   const [response, setResponse] =
     useState<RecommendationServiceResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [showPayload, setShowPayload] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    async function hydrateBoundary() {
+    async function hydrateBrief() {
       const profile = readPendingDiscoveryProfile();
       if (!profile) {
         if (active) setLoaded(true);
@@ -43,7 +45,7 @@ export function RecommendationShell() {
       }
     }
 
-    hydrateBoundary();
+    hydrateBrief();
 
     return () => {
       active = false;
@@ -52,190 +54,161 @@ export function RecommendationShell() {
 
   if (!loaded) {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-8 text-sm text-muted-foreground">
-        Preparing recommendation service boundary...
+      <div className="mx-auto w-full max-w-[44rem] py-8 text-sm text-foreground-secondary">
+        Preparing your travel brief...
+      </div>
+    );
+  }
+
+  if (!response) {
+    return (
+      <div className="mx-auto w-full max-w-[44rem]">
+        <EditorialReveal delayMs={0} distanceY={10}>
+          <section aria-labelledby="recommendation-empty-heading">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+              Travel discovery
+            </p>
+            <h1
+              id="recommendation-empty-heading"
+              className="mt-3 font-display text-[2.2rem] font-medium leading-[1.1] tracking-tight text-foreground sm:text-[2.85rem]"
+            >
+              Begin with your travel brief
+            </h1>
+            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-foreground-secondary">
+              Share your starting point, travel dates, budget, companions and the
+              kind of journey you&apos;re picturing across ten brief questions.
+            </p>
+            <div className="mt-8">
+              <Link
+                href="/discover"
+                className={cn(
+                  buttonVariants({ variant: "default" }),
+                  "h-12 rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground transition-all duration-180 hover:bg-primary-hover active:scale-[0.985]"
+                )}
+              >
+                <Compass className="size-4" />
+                <span>Start discovery</span>
+              </Link>
+            </div>
+          </section>
+        </EditorialReveal>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
-      {response ? (
-        <section
-          aria-labelledby="recommendation-boundary-heading"
-          className="rounded-2xl border border-border/90 bg-card p-6 shadow-[0_1px_2px_rgba(23,29,26,0.04),0_18px_48px_-24px_rgba(23,29,26,0.14)] sm:p-8"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="secondary"
-              className="gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
-            >
-              <CheckCircle2 className="size-3.5" />
-              <span>Discovery profile validated</span>
-            </Badge>
-            <Badge
-              variant="outline"
-              className="rounded-full border-border px-3 py-1 font-mono text-[11px] text-muted-foreground"
-            >
-              Top {response.topLimit} slot architecture
-            </Badge>
-          </div>
-
-          <h1
-            id="recommendation-boundary-heading"
-            className="mt-4 font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
-          >
-            Recommendation service boundary ready
-          </h1>
-
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-            {response.notice}
+    <div className="mx-auto w-full max-w-[44rem] space-y-12">
+      {/* Honest primary outcome */}
+      <EditorialReveal delayMs={0} distanceY={10}>
+        <section aria-labelledby="recommendation-ready-heading">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+            Tsuvira travel brief
           </p>
+          <h1
+            id="recommendation-ready-heading"
+            className="mt-3 font-display text-[2.25rem] font-medium leading-[1.08] tracking-tight text-foreground sm:text-[3rem]"
+          >
+            Your travel brief is ready
+          </h1>
+          <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-foreground-secondary sm:text-[16.5px]">
+            We&apos;ve brought together the preferences you&apos;ve shared to
+            create a clearer picture of the journey you&apos;re looking for.
+            Personalised destination matching is the next part of
+            Tsuvira&apos;s development.
+          </p>
+        </section>
+      </EditorialReveal>
 
-          <Separator className="my-6 bg-border/80" />
-
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Submitted discovery brief
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowPayload((prev) => !prev)}
-                className="text-xs font-medium text-primary underline underline-offset-4 hover:text-primary/80"
-              >
-                {showPayload ? "Hide typed JSON payload" : "Inspect typed JSON payload"}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-border/80 bg-background/50 p-4 text-sm sm:grid-cols-2">
-              <div>
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Origin
-                </span>
-                <span className="font-medium text-foreground">
-                  {response.profile.departureLocation}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Travel window
-                </span>
-                <span className="font-medium text-foreground">
-                  {response.profile.travelWindow.flexible
-                    ? "Flexible"
-                    : response.profile.travelWindow.months.join(", ")}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Duration & pace
-                </span>
-                <span className="font-medium text-foreground">
-                  {response.profile.duration} · {response.profile.travelPace}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Per-person total budget
-                </span>
-                <span className="font-medium text-foreground">
-                  {response.profile.budget.flexible
-                    ? "Flexible / not decided"
-                    : `${response.profile.budget.currency} ${response.profile.budget.amount?.toLocaleString("en-US")}`}
-                </span>
-              </div>
-            </div>
-
-            {showPayload ? (
-              <pre className="max-h-80 overflow-x-auto rounded-xl border border-border bg-[#171D1A] p-4 font-mono text-xs leading-relaxed text-[#F7F4EE]">
-                {JSON.stringify(response.profile, null, 2)}
-              </pre>
-            ) : null}
+      {/* Editorial summary of the user's submitted brief */}
+      <section aria-labelledby="your-travel-brief-heading" className="space-y-2">
+        <EditorialReveal delayMs={80} distanceY={8}>
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-3">
+            <h2
+              id="your-travel-brief-heading"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground-secondary"
+            >
+              YOUR TRAVEL BRIEF
+            </h2>
           </div>
+        </EditorialReveal>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+        <dl className="divide-y divide-border/80">
+          {DISCOVERY_QUESTIONS.map((question, index) => {
+            const summaryItems = formatQuestionAnswerSummary(
+              question.id,
+              response.profile
+            );
+            const padded = String(question.stepNumber).padStart(2, "0");
+
+            return (
+              <EditorialReveal
+                key={question.id}
+                delayMs={110 + index * tsuviraMotion.reviewItemStaggerMs}
+                distanceY={6}
+              >
+                <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[13.5rem_1fr] sm:items-baseline sm:gap-6 sm:py-4">
+                  <dt className="flex items-baseline gap-2.5 text-[13px] font-medium text-foreground-secondary">
+                    <span className="tabular-nums text-muted-foreground">
+                      {padded}
+                    </span>
+                    <span>{question.title}</span>
+                  </dt>
+                  <dd className="text-[15px] font-medium leading-snug text-foreground">
+                    {summaryItems.join(" · ")}
+                  </dd>
+                </div>
+              </EditorialReveal>
+            );
+          })}
+        </dl>
+
+        <EditorialReveal delayMs={380} distanceY={8}>
+          <div className="pt-5">
             <Link
               href="/discover"
-              onClick={() => clearPendingDiscoveryProfile()}
+              onClick={() => {
+                clearPendingDiscoveryProfile();
+                triggerDiscoveryReset();
+              }}
               className={cn(
                 buttonVariants({ variant: "outline" }),
-                "h-11 rounded-full px-5"
+                "h-11 rounded-full border-border-strong/75 bg-transparent px-6 text-sm font-medium text-foreground transition-all duration-180 hover:border-foreground/40 hover:bg-background-secondary active:scale-[0.985]"
               )}
             >
               <ArrowLeft className="size-4" />
               <span>Start a new discovery</span>
             </Link>
           </div>
-        </section>
-      ) : (
+        </EditorialReveal>
+      </section>
+
+      {/* Natural editorial explanation */}
+      <EditorialReveal delayMs={420} distanceY={8}>
         <section
-          aria-labelledby="recommendation-empty-heading"
-          className="rounded-2xl border border-border/90 bg-card p-6 shadow-[0_1px_2px_rgba(23,29,26,0.04),0_18px_48px_-24px_rgba(23,29,26,0.14)] sm:p-8"
+          aria-labelledby="how-we-understand-heading"
+          className="border-t border-border pt-8"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-            Recommendations foundation
-          </p>
-          <h1
-            id="recommendation-empty-heading"
-            className="mt-2 font-display text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
+          <h2
+            id="how-we-understand-heading"
+            className="font-display text-2xl font-medium tracking-tight text-foreground sm:text-[1.75rem]"
           >
-            Complete the discovery brief first
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-            Tsuvira does not invent placeholder recommendations or synthetic
-            destination scores. Answer the ten discovery questions to pass a
-            validated profile into this service boundary.
-          </p>
-          <div className="mt-6">
-            <Link
-              href="/discover"
-              className={cn(
-                buttonVariants({ variant: "default" }),
-                "h-11 rounded-full bg-primary px-6 text-primary-foreground hover:bg-primary/90"
-              )}
-            >
-              <Compass className="size-4" />
-              <span>Go to discovery</span>
-            </Link>
+            How we understand your travel preferences
+          </h2>
+          <div className="mt-3 max-w-xl space-y-3 text-[15px] leading-relaxed text-foreground-secondary">
+            <p>
+              Every journey is different. The details you share help us
+              understand the kind of experience you&apos;re looking for.
+            </p>
+            <p>
+              We bring together practical considerations such as your travel
+              dates, available time, budget and essential requirements with the
+              experiences, surroundings and travel pace you enjoy. Together,
+              these details help guide us towards destinations that make sense
+              for your journey.
+            </p>
           </div>
         </section>
-      )}
-
-      {/* 4-stage pipeline contract */}
-      <section
-        aria-labelledby="pipeline-architecture-heading"
-        className="rounded-2xl border border-border/80 bg-card/70 p-6 sm:p-8"
-      >
-        <div className="flex items-center gap-2.5">
-          <Layers aria-hidden="true" className="size-4 text-primary" />
-          <h2
-            id="pipeline-architecture-heading"
-            className="text-xs font-semibold uppercase tracking-[0.16em] text-foreground"
-          >
-            Intended recommendation pipeline
-          </h2>
-        </div>
-
-        <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {RECOMMENDATION_WORKFLOW_STAGES.map((stage) => (
-            <li
-              key={stage.id}
-              className="rounded-xl border border-border/75 bg-background/60 p-4"
-            >
-              <span className="font-mono text-[11px] font-medium text-accent">
-                STAGE 0{stage.step}
-              </span>
-              <h3 className="mt-1 text-sm font-semibold text-foreground">
-                {stage.title}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {stage.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      </EditorialReveal>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Info } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CURRENCY_OPTIONS } from "@/lib/discovery/questionnaire-config";
@@ -54,12 +54,12 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[10rem_1fr]">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label
             htmlFor="budget-currency-select"
-            className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
+            className="text-sm font-medium text-foreground"
           >
             Currency
           </Label>
@@ -71,7 +71,7 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
               onChange={(event) =>
                 handleCurrencyChange(event.target.value as CurrencyCode)
               }
-              className="h-13 w-full appearance-none rounded-xl border border-input bg-background/50 pl-3.5 pr-9 text-sm font-medium text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-13 w-full appearance-none rounded-lg border border-input bg-card pl-3.5 pr-9 text-sm font-medium text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg"
             >
               {CURRENCY_OPTIONS.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -88,17 +88,17 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <Label
             htmlFor="budget-amount-input"
-            className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
+            className="text-sm font-medium text-foreground"
           >
             Approximate total per person
           </Label>
           <div className="relative">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-muted-foreground"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium tabular-nums text-muted-foreground"
             >
               {activeCurrency?.symbol ?? value.currency}
             </span>
@@ -118,31 +118,22 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
                 }
               }}
               placeholder="Enter approximate amount"
-              className="h-13 rounded-xl border-input bg-background/50 pl-12 pr-4 font-mono text-base text-foreground placeholder:font-sans placeholder:text-muted-foreground/75 focus-visible:border-primary focus-visible:ring-primary/25"
+              className="h-13 rounded-lg border-input bg-card pl-12 pr-4 text-base tabular-nums text-foreground placeholder:text-muted-foreground/75 focus-visible:border-primary focus-visible:ring-primary/20 disabled:bg-disabled-bg disabled:text-disabled-fg"
             />
           </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-border/80 bg-muted/40 p-3.5 text-xs leading-relaxed text-muted-foreground">
-        <div className="flex items-start gap-2.5">
-          <Info
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-primary"
-          />
-          <div className="space-y-1">
-            <p className="font-medium text-foreground">
-              What this budget covers (per person):
-            </p>
-            <p>
-              Return travel from your origin, accommodation, food, local
-              transportation, and activities and experiences.
-            </p>
-            <p className="text-foreground/80">
-              Excluded: Shopping and personal purchases.
-            </p>
-          </div>
-        </div>
+      {/* Quiet editorial left-ruled scope note instead of a heavy boxed container */}
+      <div className="border-l-2 border-accent/65 pl-4 text-[13px] leading-relaxed text-foreground-secondary">
+        <p className="font-medium text-foreground">
+          Covers your main trip costs per person
+        </p>
+        <p className="mt-0.5">
+          Return travel from your origin, accommodation, food, local
+          transportation, and activities and experiences. Shopping and personal
+          purchases are excluded.
+        </p>
       </div>
 
       <button
@@ -150,27 +141,27 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
         aria-pressed={value.flexible}
         onClick={toggleFlexible}
         className={cn(
-          "flex min-h-13 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+          "flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
           value.flexible
-            ? "border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30"
-            : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+            ? "border-primary bg-selection-bg text-foreground"
+            : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
         )}
       >
         <span>
           <span className="block text-sm font-medium sm:text-[15px]">
             Flexible / not decided
           </span>
-          <span className="block text-xs text-muted-foreground">
-            Prefer not to lock in an amount yet.
+          <span className="block text-xs text-foreground-secondary">
+            Prefer to keep the overall budget open for now.
           </span>
         </span>
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
             value.flexible
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border text-transparent"
+              ? "scale-100 border-primary bg-primary text-primary-foreground"
+              : "scale-95 border-border-strong/70 text-transparent"
           )}
         >
           <Check className="size-3 stroke-[2.5]" />

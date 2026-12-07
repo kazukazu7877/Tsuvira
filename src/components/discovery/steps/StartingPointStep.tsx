@@ -16,11 +16,11 @@ export function StartingPointStep({
   onSubmitStep,
 }: StartingPointStepProps) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="space-y-2">
         <Label
           htmlFor="departure-location-input"
-          className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground"
+          className="text-sm font-medium text-foreground"
         >
           Departure city and country
         </Label>
@@ -42,14 +42,14 @@ export function StartingPointStep({
             }}
             placeholder="e.g. Mumbai, India or London, United Kingdom"
             autoComplete="off"
-            className="h-13 rounded-xl border-input bg-background/50 pl-10 pr-4 text-base text-foreground placeholder:text-muted-foreground/75 focus-visible:border-primary focus-visible:ring-primary/25"
+            className="h-13 rounded-lg border-input bg-card pl-10 pr-4 text-base text-foreground transition-colors placeholder:text-muted-foreground/75 focus-visible:border-primary focus-visible:ring-primary/20"
           />
         </div>
       </div>
 
-      <p className="text-xs leading-relaxed text-muted-foreground">
-        Include both your city and country where possible so domestic vs.
-        international distance and transport feasibility stay accurate.
+      <p className="text-[13px] leading-relaxed text-foreground-secondary">
+        Sharing both your city and country helps account for travel distance and
+        practical connections.
       </p>
     </div>
   );

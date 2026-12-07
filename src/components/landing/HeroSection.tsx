@@ -2,88 +2,141 @@ import Image from "next/image";
 import heroLofotenImg from "../../../public/images/hero-lofoten.jpg";
 import { BrandHeader } from "@/components/layout/BrandHeader";
 import { StartActionButton } from "@/components/landing/StartActionButton";
+import {
+  EditorialReveal,
+  ImageReveal,
+} from "@/components/motion/MotionPrimitives";
+import { tsuviraMotion } from "@/lib/motion";
 
 /**
- * Editorial full-viewport hero for Tsuvira's homepage (`/`).
- * Uses a verified local photograph of Strømsnes, Flakstadøya, Lofoten
- * rendered via next/image with static import blur placeholder and preload.
+ * Editorial travel hero for Tsuvira (`/`).
+ *
+ * Desktop (`sm+`): Asymmetrical full-bleed canvas preserving the sunlit fjord,
+ * cottages, and winding Lofoten road on the right while holding typography in a
+ * restrained left tonal gradient.
+ * Mobile (`<sm`): Deliberately split two-zone editorial cover—panoramic upper
+ * photograph fading smoothly into the dark obsidian-pine typography band so
+ * both landscape and START remain visible without crowding.
  */
 export function HeroSection() {
+  const stagger = tsuviraMotion.landingStaggerMs;
+
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-[#0E1512] text-[#F7F4EE]">
-      {/* Background editorial travel photograph */}
-      <div className="absolute inset-0">
-        <Image
-          src={heroLofotenImg}
-          alt="Winding coastal road leading past red timber cottages toward misty snow-dusted peaks and emerald fjord waters in Flakstadøya, Lofoten"
-          fill
-          preload
-          fetchPriority="high"
-          placeholder="blur"
-          sizes="100vw"
-          className="object-cover object-[62%_48%] sm:object-center"
-        />
-        {/* Tonal directional scrim for editorial legibility without murky flatness */}
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-hero-canvas text-hero-ink">
+      {/* Upper panoramic viewport on mobile; full-bleed background on desktop */}
+      <div className="relative h-[38dvh] min-h-[205px] max-h-[340px] shrink-0 overflow-hidden sm:absolute sm:inset-0 sm:h-auto sm:max-h-none">
+        <ImageReveal delayMs={stagger.image} className="h-full w-full">
+          <Image
+            src={heroLofotenImg}
+            alt="Winding coastal road leading past red timber cottages toward misty snow-dusted peaks and emerald fjord waters in Flakstadøya, Lofoten"
+            fill
+            preload
+            fetchPriority="high"
+            placeholder="blur"
+            sizes="100vw"
+            className="object-cover object-[58%_45%] sm:object-[64%_50%]"
+          />
+        </ImageReveal>
+
+        {/* Mobile bottom melt into hero canvas + subtle header readability gradient */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0C1310]/92 via-[#0C1310]/68 to-[#0C1310]/20"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-hero-canvas/65 via-transparent to-hero-canvas sm:hidden"
+        />
+
+        {/* Desktop tonal scrim concentrated cleanly along the left reading plane */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden sm:block"
+          style={{
+            background:
+              "linear-gradient(100deg, var(--hero-scrim-start) 0%, var(--hero-scrim-mid) 46%, var(--hero-scrim-end) 85%)",
+          }}
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0C1310]/90 via-transparent to-[#0C1310]/55"
+          className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-hero-canvas/85 via-transparent to-hero-canvas/45 sm:block"
         />
+
+        {/* Mobile floating header inside the panoramic photograph */}
+        <div className="relative z-10 sm:hidden">
+          <EditorialReveal delayMs={stagger.wordmark} distanceY={8}>
+            <BrandHeader variant="overlay" />
+          </EditorialReveal>
+        </div>
       </div>
 
-      {/* Top wordmark bar */}
-      <div className="relative z-10">
-        <BrandHeader variant="overlay" />
+      {/* Desktop top wordmark bar */}
+      <div className="relative z-10 hidden sm:block">
+        <EditorialReveal delayMs={stagger.wordmark} distanceY={8}>
+          <BrandHeader
+            variant="overlay"
+            rightSlot={
+              <span className="text-xs tracking-[0.14em] text-hero-ink-muted">
+                68°05′N · Lofoten
+              </span>
+            }
+          />
+        </EditorialReveal>
       </div>
 
-      {/* Hero core composition */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-5 pb-10 pt-16 sm:justify-center sm:px-8 sm:py-16">
-        <div className="max-w-2xl space-y-6 sm:space-y-8">
-          <p className="inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.24em] text-[#D8D3C8] sm:text-xs">
-            <span
-              aria-hidden="true"
-              className="inline-block h-px w-7 bg-[#D07450]"
-            />
-            <span>Curated Destination Discovery</span>
-          </p>
+      {/* Main editorial typography & START composition */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between px-5 pb-4 pt-2 sm:justify-end sm:px-8 sm:pb-14 sm:pt-20 lg:px-12 lg:pb-16">
+        <div className="max-w-xl space-y-4 sm:max-w-2xl sm:space-y-6">
+          <EditorialReveal delayMs={stagger.eyebrow} distanceY={10}>
+            <p className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.2em] text-hero-ink-secondary sm:text-xs">
+              <span
+                aria-hidden="true"
+                className="inline-block h-px w-8 bg-terracotta"
+              />
+              <span>Personalised destination discovery</span>
+            </p>
+          </EditorialReveal>
 
-          <h1 className="font-display text-4xl font-medium leading-[1.03] tracking-tight text-[#FAF7F2] sm:text-6xl lg:text-[4.25rem]">
-            YOUR NEXT DESTINATION,{" "}
-            <span className="italic font-normal text-[#E9DFD1]">
-              DISCOVERED.
-            </span>
-          </h1>
+          <EditorialReveal delayMs={stagger.tagline} distanceY={14}>
+            <h1 className="font-display text-[2.45rem] font-medium leading-[0.98] tracking-tight text-hero-ink sm:text-[4.1rem] lg:text-[5rem]">
+              YOUR NEXT
+              <br />
+              DESTINATION,{" "}
+              <span className="italic font-normal text-hero-ink-secondary">
+                DISCOVERED.
+              </span>
+            </h1>
+          </EditorialReveal>
 
-          <p className="max-w-xl text-base leading-relaxed text-[#DCD7CC] sm:text-lg sm:leading-relaxed">
-            Tell us where your journey begins, when you hope to go, your
-            time, your budget, and how you want it to feel. Ten thoughtful
-            questions—built to surface places that genuinely belong on your
-            horizon.
-          </p>
+          <EditorialReveal delayMs={stagger.copy} distanceY={10}>
+            <p className="max-w-md text-[14.5px] leading-relaxed text-hero-ink-secondary sm:max-w-lg sm:text-[17px] sm:leading-relaxed">
+              Share where your journey begins, when you hope to travel and the
+              kind of days you want—to uncover destinations that truly fit.
+            </p>
+          </EditorialReveal>
 
-          <div className="pt-2">
-            <StartActionButton href="/discover" label="START" />
-          </div>
+          <EditorialReveal delayMs={stagger.cta} distanceY={10}>
+            <div className="pt-1 sm:pt-2">
+              <StartActionButton href="/discover" label="START" />
+            </div>
+          </EditorialReveal>
         </div>
       </main>
 
-      {/* Subtle factual attribution footer */}
-      <footer className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 pb-5 text-[11px] tracking-wide text-[#C4BFB4]/80 sm:px-8 sm:pb-6">
-        <span>Flakstadøya, Lofoten Archipelago</span>
-        <span>
-          Photo by{" "}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Landscape_of_Str%C3%B8msnes_at_Sundstraumen,_Flakstad%C3%B8ya,_Lofoten,_Norway,_2015_April.jpg"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-[#C4BFB4]/40 underline-offset-4 transition-colors hover:text-[#FAF7F2]"
-          >
-            Simo Räsänen (CC BY-SA 4.0)
-          </a>
-        </span>
+      {/* Quiet bottom attribution bar respecting mobile safe area */}
+      <footer className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 sm:px-8 sm:pb-6 lg:px-12">
+        <EditorialReveal delayMs={stagger.attribution} distanceY={6}>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-hero-ink/12 pt-3 text-[11px] tracking-wide text-hero-ink-muted">
+            <span>Flakstadøya, Lofoten Archipelago</span>
+            <span>
+              Photo by{" "}
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Landscape_of_Str%C3%B8msnes_at_Sundstraumen,_Flakstad%C3%B8ya,_Lofoten,_Norway,_2015_April.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-hero-ink/30 underline-offset-4 transition-colors hover:text-hero-ink"
+              >
+                Simo Räsänen (CC BY-SA 4.0)
+              </a>
+            </span>
+          </div>
+        </EditorialReveal>
       </footer>
     </div>
   );

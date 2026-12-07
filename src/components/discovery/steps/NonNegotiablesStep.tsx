@@ -24,24 +24,21 @@ export function NonNegotiablesStep({
   onChange,
 }: NonNegotiablesStepProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* Group 1: Destination scope (mutually exclusive) */}
-      <section
-        aria-labelledby="group-destination-scope"
-        className="rounded-xl border border-border/90 bg-background/45 p-4"
-      >
-        <div className="mb-3 flex items-start justify-between gap-3">
+      <section aria-labelledby="group-destination-scope" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-center gap-2">
             <Globe2 aria-hidden="true" className="size-4 text-primary" />
             <h2
               id="group-destination-scope"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground"
+              className="text-sm font-semibold text-foreground"
             >
               Destination scope
             </h2>
           </div>
-          <span className="text-[11px] text-muted-foreground">
-            Mutually exclusive
+          <span className="text-xs text-muted-foreground">
+            Choose one, or leave both open
           </span>
         </div>
 
@@ -67,10 +64,10 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                   selected
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
                 )}
               >
                 <span>{option.label}</span>
@@ -81,23 +78,18 @@ export function NonNegotiablesStep({
             );
           })}
         </div>
-
-        <p className="mt-2.5 text-xs text-muted-foreground">
-          Leave both unselected if both domestic and international destinations
-          remain eligible.
-        </p>
       </section>
 
       {/* Group 2: Weather / climate */}
       <section
         aria-labelledby="group-weather-climate"
-        className="rounded-xl border border-border/90 bg-background/45 p-4"
+        className="space-y-3 border-t border-border/80 pt-5"
       >
-        <div className="mb-3 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <CloudSun aria-hidden="true" className="size-4 text-accent" />
           <h2
             id="group-weather-climate"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground"
+            className="text-sm font-semibold text-foreground"
           >
             Weather / climate
           </h2>
@@ -106,7 +98,7 @@ export function NonNegotiablesStep({
         <div
           role="group"
           aria-label="Weather and climate non-negotiables"
-          className="flex flex-wrap gap-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
         >
           {CLIMATE_CONSTRAINT_OPTIONS.map((option) => {
             const selected = value.climate.includes(option.value);
@@ -125,16 +117,16 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2 text-left text-[13.5px] font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                   selected
                     ? "border-accent bg-accent text-accent-foreground"
-                    : "border-border bg-card text-foreground hover:border-accent/55 hover:bg-muted/40"
+                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
                 )}
               >
+                <span>{option.label}</span>
                 {selected ? (
                   <Check className="size-3.5 shrink-0 stroke-[2.5]" />
                 ) : null}
-                <span>{option.label}</span>
               </button>
             );
           })}
@@ -144,13 +136,13 @@ export function NonNegotiablesStep({
       {/* Group 3: Environment / comfort */}
       <section
         aria-labelledby="group-environment-comfort"
-        className="rounded-xl border border-border/90 bg-background/45 p-4"
+        className="space-y-3 border-t border-border/80 pt-5"
       >
-        <div className="mb-3 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
           <h2
             id="group-environment-comfort"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground"
+            className="text-sm font-semibold text-foreground"
           >
             Environment / comfort
           </h2>
@@ -178,20 +170,20 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-[13px] font-medium leading-snug transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-[13.5px] font-medium leading-snug transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                   selected
-                    ? "border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30"
-                    : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+                    ? "border-primary bg-selection-bg text-foreground"
+                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
                 )}
               >
                 <span>{option.label}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                    "flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
                     selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border text-transparent"
+                      ? "scale-100 border-primary bg-primary text-primary-foreground"
+                      : "scale-95 border-border-strong/70 text-transparent"
                   )}
                 >
                   <Check className="size-2.5 stroke-[2.5]" />

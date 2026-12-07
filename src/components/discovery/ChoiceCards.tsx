@@ -21,7 +21,7 @@ interface ChoiceCardsProps {
 
 /**
  * Selective visual adaptation of PanelUI Choice Cards (`panel-choice-cards`)
- * tailored to Tsuvira's multi-select surroundings picker and editorial theme.
+ * tuned to Tsuvira's architectural paper palette and restrained selection motion.
  */
 function ChoiceCardsRoot({
   children,
@@ -66,22 +66,22 @@ function ChoiceCardItem({
       aria-pressed={selected}
       onClick={onToggle}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-xl border text-left transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+        "group relative flex flex-col overflow-hidden rounded-lg border text-left transition-[background-color,border-color,opacity,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985]",
         selected
-          ? "border-primary bg-primary/[0.045] ring-2 ring-primary/25 shadow-sm"
+          ? "border-primary bg-selection-bg ring-1 ring-primary/30"
           : mutedWhenMaxReached
-            ? "border-border/70 bg-muted/35 opacity-65 hover:opacity-85"
-            : "border-border bg-card hover:border-primary/45 hover:bg-muted/35",
+            ? "border-border/75 bg-muted/50 opacity-60 hover:opacity-85"
+            : "border-border bg-card/85 hover:border-border-strong hover:bg-card",
         className
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute right-2.5 top-2.5 z-10 flex size-5 items-center justify-center rounded-full border transition-colors",
+          "absolute right-2.5 top-2.5 z-10 flex size-5 items-center justify-center rounded-full border transition-all duration-180",
           selected
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-card/90 text-transparent group-hover:border-primary/40"
+            ? "scale-100 border-primary bg-primary text-primary-foreground"
+            : "scale-95 border-border-strong/75 bg-card/90 text-transparent group-hover:border-primary/45"
         )}
       >
         <Check className="size-3 stroke-[2.5]" />
@@ -109,14 +109,16 @@ function ChoiceCardMedia({
     <div
       style={{ aspectRatio: aspect }}
       className={cn(
-        "relative flex w-full items-center justify-center overflow-hidden border-b border-border/60 transition-colors",
-        selected ? "bg-[#E8ECE8]" : "bg-[#F2EFE8] group-hover:bg-[#ECE8DF]",
+        "relative flex w-full items-center justify-center overflow-hidden border-b border-border/65 transition-colors duration-180",
+        selected
+          ? "bg-background-secondary"
+          : "bg-muted group-hover:bg-background-secondary/80",
         className
       )}
     >
       <div
         className={cn(
-          "flex h-full w-full items-center justify-center p-2 transition-transform duration-200",
+          "flex h-full w-full items-center justify-center p-2 transition-transform duration-200 ease-out",
           selected ? "scale-[1.03]" : "group-hover:scale-[1.02]"
         )}
       >

@@ -14,8 +14,9 @@ interface SingleChoiceGridProps<TValue extends string> {
 }
 
 /**
- * Shared accessible single-choice selector (used for Q03, Q05, Q06, Q09).
- * Includes subtle numeric shortcut badges inspired by Aadi's Questionnaire pattern.
+ * Shared accessible single-choice selector (Q03, Q05, Q06, Q09).
+ * Uses refined editorial rows without nested badge boxes and responds smoothly
+ * to pointer, keyboard navigation, and 1–9 shortcut keys.
  */
 export function SingleChoiceGrid<TValue extends string>({
   options,
@@ -62,6 +63,8 @@ export function SingleChoiceGrid<TValue extends string>({
     >
       {options.map((option, index) => {
         const selected = value === option.value;
+        const formattedIdx = String(index + 1).padStart(2, "0");
+
         return (
           <button
             key={option.value}
@@ -70,25 +73,23 @@ export function SingleChoiceGrid<TValue extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "group flex min-h-13 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+              "group flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
               selected
-                ? "border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30"
-                : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+                ? "border-primary bg-selection-bg text-foreground"
+                : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
             )}
           >
-            <span className="flex items-center gap-3">
+            <span className="flex items-baseline gap-3">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-medium transition-colors",
-                  selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-muted/60 text-muted-foreground group-hover:border-primary/40"
+                  "w-5 shrink-0 text-xs font-medium tabular-nums transition-colors duration-180",
+                  selected ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                {index + 1}
+                {formattedIdx}
               </span>
-              <span className="text-sm font-medium leading-snug sm:text-[15px]">
+              <span className="text-[14.5px] font-medium leading-snug sm:text-[15px]">
                 {option.label}
               </span>
             </span>
@@ -96,10 +97,10 @@ export function SingleChoiceGrid<TValue extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
                 selected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border/90 bg-transparent text-transparent"
+                  ? "scale-100 border-primary bg-primary text-primary-foreground"
+                  : "scale-95 border-border-strong/70 bg-transparent text-transparent group-hover:border-primary/45"
               )}
             >
               <Check className="size-3 stroke-[2.5]" />

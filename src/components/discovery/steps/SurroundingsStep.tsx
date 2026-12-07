@@ -30,10 +30,10 @@ export function SurroundingsStep({ value, onChange }: SurroundingsStepProps) {
   }
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13px] text-foreground-secondary">
         <span>Choose up to {MAX_SURROUNDINGS_SELECTIONS} landscapes</span>
-        <span className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground">
+        <span className="font-medium tabular-nums text-foreground">
           {value.length} / {MAX_SURROUNDINGS_SELECTIONS} selected
         </span>
       </div>
@@ -65,7 +65,7 @@ export function SurroundingsStep({ value, onChange }: SurroundingsStepProps) {
         <p
           role="status"
           aria-live="polite"
-          className="text-xs font-medium text-accent"
+          className="border-l-2 border-accent pl-3 text-[13px] font-medium text-accent"
         >
           {limitNotice}
         </p>

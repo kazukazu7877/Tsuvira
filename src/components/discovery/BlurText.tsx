@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, useMemo } from "react";
-import { tsuviraTokens } from "@/lib/design-tokens";
+import { tsuviraMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface BlurTextProps {
@@ -27,21 +27,20 @@ export interface BlurTextProps {
 /**
  * React Bits BlurText adaptation for Tsuvira question headings.
  *
- * Uses CSS keyframes (`tsuvira-blur-focus`) with zero extra animation dependencies,
- * zero layout shift (tokens keep final width from frame 0), and strict
- * `prefers-reduced-motion` compliance. Remount via `key={question.id}` on step change.
+ * Uses CSS keyframes (`tsuvira-blur-focus`) with zero layout shift and strict
+ * `prefers-reduced-motion` support. Remount via `key={question.id}` on step change.
  */
 export function BlurText({
   text,
-  effect = tsuviraTokens.motion.blurText.effect,
-  animateBy = tsuviraTokens.motion.blurText.animateBy,
-  trigger = tsuviraTokens.motion.blurText.trigger,
-  stepDuration = tsuviraTokens.motion.blurText.stepDurationSeconds,
-  delay = tsuviraTokens.motion.blurText.delayMs,
-  blur = tsuviraTokens.motion.blurText.blurPx,
-  distance = tsuviraTokens.motion.blurText.distancePx,
+  effect = tsuviraMotion.blurText.effect,
+  animateBy = tsuviraMotion.blurText.animateBy,
+  trigger = tsuviraMotion.blurText.trigger,
+  stepDuration = tsuviraMotion.blurText.stepDurationSeconds,
+  delay = tsuviraMotion.blurText.delayMs,
+  blur = tsuviraMotion.blurText.blurPx,
+  distance = tsuviraMotion.blurText.distancePx,
   direction = "top",
-  loop = tsuviraTokens.motion.blurText.loop,
+  loop = tsuviraMotion.blurText.loop,
   as: Component = "h1",
   className,
 }: BlurTextProps) {

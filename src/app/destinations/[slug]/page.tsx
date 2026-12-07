@@ -4,9 +4,9 @@ import { DestinationPlaceholder } from "@/components/destinations/DestinationPla
 import { BrandHeader } from "@/components/layout/BrandHeader";
 
 export const metadata: Metadata = {
-  title: "Destination",
+  title: "Destination Guide",
   description:
-    "Reserved dynamic destination route architecture for Tsuvira's Horizon destination experience.",
+    "Reserved destination guide route for Tsuvira's upcoming destination experience.",
 };
 
 async function DestinationContent({
@@ -26,16 +26,16 @@ export default function DestinationPage(
       <BrandHeader
         variant="editorial"
         rightSlot={
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            Horizon route
+          <span className="text-xs font-medium tracking-wide text-muted-foreground">
+            Destination guide
           </span>
         }
       />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         <Suspense
           fallback={
-            <div className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-8 text-sm text-muted-foreground">
-              Loading destination boundary...
+            <div className="mx-auto w-full max-w-[44rem] py-8 text-sm text-foreground-secondary">
+              Loading destination guide...
             </div>
           }
         >

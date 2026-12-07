@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 interface BrandHeaderProps {
   /** Visual variant for dark hero overlay vs light editorial surfaces */
   variant?: "overlay" | "editorial";
-  /** Optional right-side contextual slot (e.g. step counter on /discover) */
+  /** Optional right-side contextual slot */
   rightSlot?: React.ReactNode;
   className?: string;
 }
 
 /**
- * Refined TSUVIRA wordmark and minimal horizon glyph.
- * Intentionally restrained: no unnecessary top-level navigation clutter.
+ * Refined TSUVIRA wordmark and minimal horizon emblem.
+ * Keeps top navigation uncluttered and adapts cleanly from overlay to paper grounds.
  */
 export function BrandHeader({
   variant = "editorial",
@@ -25,29 +25,29 @@ export function BrandHeader({
       className={cn(
         "w-full",
         isOverlay
-          ? "text-[#F7F4EE]"
-          : "border-b border-border/70 bg-background/85 text-foreground backdrop-blur-sm",
+          ? "text-hero-ink"
+          : "border-b border-border/75 bg-background/90 text-foreground backdrop-blur-sm",
         className
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:h-18 sm:px-8 lg:px-12">
         <Link
           href="/"
           aria-label="TSUVIRA home"
           className={cn(
             "group inline-flex min-w-0 items-center gap-2.5 rounded-md py-1.5 transition-opacity focus-visible:outline-none focus-visible:ring-2 sm:gap-3",
             isOverlay
-              ? "focus-visible:ring-[#F7F4EE]/70"
+              ? "focus-visible:ring-hero-ink/70"
               : "focus-visible:ring-ring"
           )}
         >
           <span
             aria-hidden="true"
             className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors",
+              "flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-200",
               isOverlay
-                ? "border-[#F7F4EE]/30 bg-[#F7F4EE]/10 text-[#F7F4EE] group-hover:border-[#F7F4EE]/60"
-                : "border-primary/20 bg-primary/5 text-primary group-hover:border-primary/45"
+                ? "border-hero-ink/30 bg-hero-canvas/35 text-hero-ink group-hover:border-hero-ink/65"
+                : "border-primary/25 bg-primary/5 text-primary group-hover:border-primary/50"
             )}
           >
             <svg
@@ -62,7 +62,7 @@ export function BrandHeader({
               <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none" />
             </svg>
           </span>
-          <span className="font-display text-lg font-semibold tracking-[0.18em] sm:text-[1.35rem] sm:tracking-[0.22em]">
+          <span className="font-display text-lg font-semibold tracking-[0.2em] sm:text-[1.35rem] sm:tracking-[0.24em]">
             TSUVIRA
           </span>
         </Link>

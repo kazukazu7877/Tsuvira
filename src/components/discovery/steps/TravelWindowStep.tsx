@@ -16,7 +16,7 @@ interface TravelWindowStepProps {
 
 export function TravelWindowStep({ value, onChange }: TravelWindowStepProps) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div
         role="group"
         aria-label="Preferred travel months"
@@ -31,12 +31,12 @@ export function TravelWindowStep({ value, onChange }: TravelWindowStepProps) {
               aria-pressed={selected}
               onClick={() => onChange(toggleTravelMonth(value, month))}
               className={cn(
-                "flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                "flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985]",
                 selected
-                  ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                  ? "border-primary bg-primary text-primary-foreground"
                   : value.flexible
-                    ? "border-border/75 bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-foreground"
-                    : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+                    ? "border-border/75 bg-muted/60 text-muted-foreground hover:border-border-strong hover:text-foreground"
+                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
               )}
             >
               <span>{month}</span>
@@ -48,11 +48,9 @@ export function TravelWindowStep({ value, onChange }: TravelWindowStepProps) {
         })}
       </div>
 
-      <div className="flex items-center gap-3 py-1">
+      <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-border/80" />
-        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-          Or
-        </span>
+        <span className="text-xs font-medium text-muted-foreground">or</span>
         <div className="h-px flex-1 bg-border/80" />
       </div>
 
@@ -61,17 +59,17 @@ export function TravelWindowStep({ value, onChange }: TravelWindowStepProps) {
         aria-pressed={value.flexible}
         onClick={() => onChange(toggleTravelWindowFlexible(value))}
         className={cn(
-          "flex min-h-13 w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+          "flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
           value.flexible
-            ? "border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30"
-            : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+            ? "border-primary bg-selection-bg text-foreground"
+            : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
         )}
       >
         <span className="flex items-center gap-3">
           <Calendar
             aria-hidden="true"
             className={cn(
-              "size-4 shrink-0",
+              "size-4 shrink-0 transition-colors duration-180",
               value.flexible ? "text-primary" : "text-muted-foreground"
             )}
           />
@@ -79,19 +77,19 @@ export function TravelWindowStep({ value, onChange }: TravelWindowStepProps) {
             <span className="block text-sm font-medium sm:text-[15px]">
               Flexible
             </span>
-            <span className="block text-xs text-muted-foreground">
-              Selecting Flexible clears individual month picks so we can surface
-              any great season.
+            <span className="block text-xs text-foreground-secondary">
+              Choosing Flexible clears selected months so any suitable season
+              remains open.
             </span>
           </span>
         </span>
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
             value.flexible
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border text-transparent"
+              ? "scale-100 border-primary bg-primary text-primary-foreground"
+              : "scale-95 border-border-strong/70 text-transparent"
           )}
         >
           <Check className="size-3 stroke-[2.5]" />

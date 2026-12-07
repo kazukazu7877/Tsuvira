@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { BlurText } from "@/components/discovery/BlurText";
+import { DirectionalStepTransition } from "@/components/motion/MotionPrimitives";
 import { Button } from "@/components/ui/button";
 import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
 import type { QuestionDefinition } from "@/lib/discovery/types";
@@ -11,6 +12,7 @@ interface QuestionShellProps {
   question: QuestionDefinition;
   stepIndex: number;
   furthestAccessibleStep: number;
+  direction: "forward" | "backward";
   validationError: string | null;
   editingFromReview: boolean;
   onSelectStep: (index: number) => void;
@@ -21,14 +23,15 @@ interface QuestionShellProps {
 }
 
 /**
- * Single-card guided questionnaire layout inspired by @aadixc0de's Questionnaire pattern.
- * Renders the 10-segment progress indicator, 01 / 10 counter, BlurText heading,
- * concise description, answer controls, validation feedback, and Back/Continue controls.
+ * Editorial single-question stage inspired by @aadixc0de's Questionnaire pattern.
+ * Replaces heavy floating SaaS cards with quiet paper surfaces, generous negative space,
+ * 10-segment progress tracking, BlurText heading animation, and directional step motion.
  */
 export function QuestionShell({
   question,
   stepIndex,
   furthestAccessibleStep,
+  direction,
   validationError,
   editingFromReview,
   onSelectStep,
@@ -43,127 +46,135 @@ export function QuestionShell({
   return (
     <section
       aria-labelledby={`question-heading-${question.id}`}
-      className="mx-auto w-full max-w-3xl"
+      className="mx-auto w-full max-w-[44rem]"
     >
-      <div className="rounded-2xl border border-border/90 bg-card p-5 shadow-[0_1px_2px_rgba(23,29,26,0.04),0_18px_48px_-24px_rgba(23,29,26,0.14)] sm:p-8 lg:p-10">
-        {/* Top bar: 10-segment progress bar + step readout */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:tracking-[0.18em]">
-              {formattedStep} — {question.title}
+      {/* Top progress header */}
+      <div className="space-y-3.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="min-w-0 text-[13px] font-medium text-foreground-secondary">
+            <span className="tabular-nums text-muted-foreground">
+              {formattedStep}
             </span>
-            <span
-              aria-label={`Question ${question.stepNumber} of ${DISCOVERY_QUESTIONS.length}`}
-              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium tracking-wider text-foreground"
-            >
-              {formattedStep} / {totalFormatted}
-            </span>
-          </div>
-
-          <nav
-            aria-label="Questionnaire progress"
-            className="grid grid-cols-10 gap-1.5"
+            <span className="mx-2 text-border-strong">—</span>
+            <span>{question.title}</span>
+          </span>
+          <span
+            aria-label={`Question ${question.stepNumber} of ${DISCOVERY_QUESTIONS.length}`}
+            className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums tracking-wide text-foreground-secondary"
           >
-            {DISCOVERY_QUESTIONS.map((item, idx) => {
-              const isCurrent = idx === stepIndex;
-              const isUnlocked = idx <= furthestAccessibleStep;
-              const isCompleted = idx < stepIndex;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  disabled={!isUnlocked}
-                  onClick={() => onSelectStep(idx)}
-                  aria-label={`Question ${item.stepNumber}: ${item.title}${isCurrent ? " (current)" : ""}`}
-                  aria-current={isCurrent ? "step" : undefined}
-                  className={cn(
-                    "group relative h-2.5 w-full rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                    isCurrent
-                      ? "bg-accent"
-                      : isCompleted
-                        ? "bg-primary hover:bg-primary/85"
-                        : isUnlocked
-                          ? "bg-primary/35 hover:bg-primary/55"
-                          : "cursor-not-allowed bg-muted"
-                  )}
-                />
-              );
-            })}
-          </nav>
+            {formattedStep} / {totalFormatted}
+          </span>
         </div>
 
-        {/* Question Heading (BlurText used ONLY here) + Supporting Description */}
-        <div className="mt-7 space-y-2.5 sm:mt-8">
-          <div id={`question-heading-${question.id}`}>
-            <BlurText
-              key={question.id}
-              text={question.heading}
-              effect="focus"
-              animateBy="words"
-              trigger="load"
-              stepDuration={0.25}
-              delay={45}
-              blur={6}
-              distance={0}
-              loop={false}
-              as="h1"
-              className="font-display text-[1.85rem] font-medium leading-[1.15] tracking-tight text-foreground sm:text-[2.35rem]"
-            />
-          </div>
+        <nav
+          aria-label="Questionnaire progress"
+          className="grid grid-cols-10 gap-1.5"
+        >
+          {DISCOVERY_QUESTIONS.map((item, idx) => {
+            const isCurrent = idx === stepIndex;
+            const isUnlocked = idx <= furthestAccessibleStep;
+            const isCompleted = idx < stepIndex;
 
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
-            {question.description}
-          </p>
-        </div>
-
-        {/* Answer Controls */}
-        <div className="mt-6 sm:mt-7">{children}</div>
-
-        {/* Unobtrusive Validation Message */}
-        {validationError ? (
-          <p
-            role="alert"
-            aria-live="polite"
-            className="mt-4 rounded-lg border border-destructive/25 bg-destructive/[0.06] px-3.5 py-2.5 text-xs font-medium text-destructive sm:text-[13px]"
-          >
-            {validationError}
-          </p>
-        ) : null}
-
-        {/* Back & Continue Actions */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border/75 pt-5 sm:mt-8">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onBack}
-            className="h-11 rounded-full border-border bg-transparent px-5 text-sm font-medium text-foreground hover:bg-muted/60"
-          >
-            <ArrowLeft className="size-4" />
-            <span>{stepIndex === 0 ? "Home" : "Back"}</span>
-          </Button>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {editingFromReview ? (
-              <Button
+            return (
+              <button
+                key={item.id}
                 type="button"
-                variant="ghost"
-                onClick={onReturnToReview}
-                className="h-11 rounded-full px-4 text-sm font-medium text-primary hover:bg-primary/10"
-              >
-                Back to review
-              </Button>
-            ) : null}
+                disabled={!isUnlocked}
+                onClick={() => onSelectStep(idx)}
+                aria-label={`Question ${item.stepNumber}: ${item.title}${isCurrent ? " (current)" : ""}`}
+                aria-current={isCurrent ? "step" : undefined}
+                className={cn(
+                  "h-1.5 w-full rounded-full transition-all duration-300 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  isCurrent
+                    ? "bg-accent"
+                    : isCompleted
+                      ? "bg-primary hover:bg-primary-hover"
+                      : isUnlocked
+                        ? "bg-primary/35 hover:bg-primary/55"
+                        : "cursor-not-allowed bg-border"
+                )}
+              />
+            );
+          })}
+        </nav>
+      </div>
 
+      {/* Question Heading (BlurText used ONLY here) + Supporting Copy */}
+      <div className="mt-8 space-y-3 sm:mt-10">
+        <div id={`question-heading-${question.id}`}>
+          <BlurText
+            key={question.id}
+            text={question.heading}
+            effect="focus"
+            animateBy="words"
+            trigger="load"
+            stepDuration={0.25}
+            delay={45}
+            blur={6}
+            distance={0}
+            loop={false}
+            as="h1"
+            className="font-display text-[2rem] font-medium leading-[1.12] tracking-tight text-foreground sm:text-[2.65rem]"
+          />
+        </div>
+
+        <p className="max-w-xl text-[14.5px] leading-relaxed text-foreground-secondary sm:text-[15.5px]">
+          {question.description}
+        </p>
+      </div>
+
+      {/* Direction-aware answer controls */}
+      <DirectionalStepTransition
+        stepKey={question.id}
+        direction={direction}
+        className="mt-7 sm:mt-8"
+      >
+        {children}
+      </DirectionalStepTransition>
+
+      {/* Unobtrusive validation notice */}
+      {validationError ? (
+        <p
+          role="alert"
+          aria-live="polite"
+          className="mt-5 border-l-2 border-destructive pl-3.5 text-[13px] font-medium text-destructive"
+        >
+          {validationError}
+        </p>
+      ) : null}
+
+      {/* Back & Continue navigation */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border/85 pt-6 sm:mt-10">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onBack}
+          className="h-11 rounded-full border-border-strong/75 bg-transparent px-5 text-sm font-medium text-foreground transition-all duration-180 hover:border-foreground/40 hover:bg-background-secondary active:scale-[0.985]"
+        >
+          <ArrowLeft className="size-4" />
+          <span>{stepIndex === 0 ? "Home" : "Back"}</span>
+        </Button>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {editingFromReview ? (
             <Button
               type="button"
-              onClick={onContinue}
-              className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground shadow-xs hover:bg-primary/90"
+              variant="ghost"
+              onClick={onReturnToReview}
+              className="h-11 rounded-full px-4 text-sm font-medium text-primary transition-colors duration-180 hover:bg-primary/8"
             >
-              <span>Continue</span>
-              <ArrowRight className="size-4" />
+              Back to review
             </Button>
-          </div>
+          ) : null}
+
+          <Button
+            type="button"
+            onClick={onContinue}
+            className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-all duration-180 hover:bg-primary-hover active:scale-[0.985]"
+          >
+            <span>Continue</span>
+            <ArrowRight className="size-4" />
+          </Button>
         </div>
       </div>
     </section>

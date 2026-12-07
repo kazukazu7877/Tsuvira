@@ -45,24 +45,27 @@ public/
     hero-lofoten.jpg          # Local verified hero photograph
 src/
   app/
+    template.tsx              # Consistent App Router route transition wrapper
     page.tsx                  # Landing page (`/`)
     discover/
       page.tsx                # Ten-question guided discovery flow (`/discover`)
     recommendations/
-      page.tsx                # Recommendation service boundary (`/recommendations`)
+      page.tsx                # Customer-facing travel brief & recommendation route (`/recommendations`)
     destinations/
       [slug]/
         page.tsx              # Reserved destination-detail route (`/destinations/[slug]`)
   components/
     ui/                       # shadcn/ui primitives
     layout/                   # Shared TSUVIRA header/wordmark
+    motion/                   # Reusable reveal, image settle, route, and directional step primitives
     landing/                  # Editorial hero and isolated START action button
     discovery/                # BlurText, ChoiceCards, QuestionShell, ReviewScreen, 10 steps
-    recommendations/          # Recommendation service boundary shell
+    recommendations/          # Customer-facing travel brief summary
     destinations/             # Horizon destination route foundation
   lib/
     utils.ts                  # Classname utilities
-    design-tokens.ts          # Centralised colours, typography, spacing, radii, shadows, motion
+    design-tokens.ts          # Centralised colours, typography, spacing, radii, and shadows
+    motion.ts                 # Centralised durations, easing curves, stagger, and reduced-motion hooks
     discovery/                # Typed profile, finalised 10 questions, config, and validation
     recommendations/          # Recommendation pipeline interfaces, scoring stubs, and service boundary
 ```

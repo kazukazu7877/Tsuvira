@@ -3,9 +3,9 @@ import { BrandHeader } from "@/components/layout/BrandHeader";
 import { RecommendationShell } from "@/components/recommendations/RecommendationShell";
 
 export const metadata: Metadata = {
-  title: "Recommendations",
+  title: "Your Travel Brief",
   description:
-    "Tsuvira recommendation service boundary receiving validated discovery profiles for destination matching.",
+    "Review your Tsuvira travel brief gathered from the ten-question destination discovery journey.",
 };
 
 export default function RecommendationsPage() {
@@ -14,12 +14,12 @@ export default function RecommendationsPage() {
       <BrandHeader
         variant="editorial"
         rightSlot={
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            Recommendations
+          <span className="text-xs font-medium tracking-wide text-muted-foreground">
+            Your travel brief
           </span>
         }
       />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-8 sm:px-8 sm:py-12">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
         <RecommendationShell />
       </main>
     </div>

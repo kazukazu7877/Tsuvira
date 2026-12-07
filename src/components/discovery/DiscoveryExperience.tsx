@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { BrandHeader } from "@/components/layout/BrandHeader";
 import { QuestionShell } from "@/components/discovery/QuestionShell";
@@ -29,22 +29,34 @@ import {
   validateQuestionStep,
 } from "@/lib/discovery/validation";
 import {
+  getDiscoverySessionSnapshot,
   requestDestinationRecommendations,
   savePendingDiscoveryProfile,
+  subscribeDiscoverySession,
 } from "@/lib/recommendations/service";
 
 type DiscoveryViewMode = "question" | "review";
 
 /**
  * Stateful client orchestrator for `/discover`.
- * Maintains one source of truth (`DiscoveryDraft`) across all 10 steps,
- * enforces forward-jump protection, preserves answers on Back navigation,
- * and hands the validated `DiscoveryProfile` to the recommendation boundary.
+ * Subscribes to discovery session version so clicking "Start a new discovery"
+ * cleanly resets to Question 01 even when Next.js <Activity> keeps routes mounted.
  */
 export function DiscoveryExperience() {
+  const sessionVersion = useSyncExternalStore(
+    subscribeDiscoverySession,
+    getDiscoverySessionSnapshot,
+    () => 0
+  );
+
+  return <DiscoveryExperienceInner key={sessionVersion} />;
+}
+
+function DiscoveryExperienceInner() {
   const router = useRouter();
   const [draft, setDraft] = useState<DiscoveryDraft>(INITIAL_DISCOVERY_DRAFT);
   const [stepIndex, setStepIndex] = useState<number>(0);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [viewMode, setViewMode] = useState<DiscoveryViewMode>("question");
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -62,6 +74,7 @@ export function DiscoveryExperience() {
 
   function handleSelectStep(targetIndex: number) {
     if (!canNavigateToStep(targetIndex, draft)) return;
+    setDirection(targetIndex < stepIndex ? "backward" : "forward");
     setValidationError(null);
     setViewMode("question");
     setStepIndex(targetIndex);
@@ -73,6 +86,7 @@ export function DiscoveryExperience() {
       router.push("/");
       return;
     }
+    setDirection("backward");
     setStepIndex((prev) => Math.max(0, prev - 1));
   }
 
@@ -84,6 +98,7 @@ export function DiscoveryExperience() {
     }
 
     setValidationError(null);
+    setDirection("forward");
 
     if (stepIndex < DISCOVERY_QUESTIONS.length - 1) {
       setStepIndex((prev) => prev + 1);
@@ -102,6 +117,7 @@ export function DiscoveryExperience() {
     }
     if (!areAllRequiredQuestionsValid(draft)) {
       const firstIncomplete = getFurthestAccessibleStepIndex(draft);
+      setDirection("backward");
       setStepIndex(firstIncomplete);
       setEditingFromReview(false);
       setValidationError(
@@ -111,6 +127,7 @@ export function DiscoveryExperience() {
     }
 
     setValidationError(null);
+    setDirection("forward");
     setEditingFromReview(false);
     setViewMode("review");
   }
@@ -118,6 +135,7 @@ export function DiscoveryExperience() {
   function handleEditFromReview(targetIndex: number) {
     setValidationError(null);
     setSubmitError(null);
+    setDirection("backward");
     setEditingFromReview(true);
     setStepIndex(targetIndex);
     setViewMode("question");
@@ -131,6 +149,7 @@ export function DiscoveryExperience() {
       );
       if (firstInvalidIndex >= 0) {
         const failedQuestion = DISCOVERY_QUESTIONS[firstInvalidIndex];
+        setDirection("backward");
         setStepIndex(firstInvalidIndex);
         setViewMode("question");
         setEditingFromReview(false);
@@ -155,7 +174,7 @@ export function DiscoveryExperience() {
       router.push("/recommendations");
     } catch {
       setSubmitError(
-        "Unable to hand off your discovery profile right now. Please try again."
+        "Unable to continue right now. Please try again in a moment."
       );
       setIsSubmitting(false);
     }
@@ -276,7 +295,7 @@ export function DiscoveryExperience() {
 
   const headerStatus =
     viewMode === "review"
-      ? "Review brief"
+      ? "Journey review"
       : `Step ${String(activeQuestion.stepNumber).padStart(2, "0")} of ${DISCOVERY_QUESTIONS.length}`;
 
   return (
@@ -284,13 +303,13 @@ export function DiscoveryExperience() {
       <BrandHeader
         variant="editorial"
         rightSlot={
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="text-xs font-medium tabular-nums tracking-wide text-muted-foreground">
             {headerStatus}
           </span>
         }
       />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-6 sm:px-8 sm:py-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
         {viewMode === "review" ? (
           <ReviewScreen
             draft={draft}
@@ -298,6 +317,7 @@ export function DiscoveryExperience() {
             submitError={submitError}
             onEditQuestion={handleEditFromReview}
             onBackToLastQuestion={() => {
+              setDirection("backward");
               setEditingFromReview(false);
               setStepIndex(DISCOVERY_QUESTIONS.length - 1);
               setViewMode("question");
@@ -309,6 +329,7 @@ export function DiscoveryExperience() {
             question={activeQuestion}
             stepIndex={stepIndex}
             furthestAccessibleStep={furthestAccessibleStep}
+            direction={direction}
             validationError={validationError}
             editingFromReview={
               editingFromReview && areAllRequiredQuestionsValid(draft)

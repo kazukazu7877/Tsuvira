@@ -56,10 +56,10 @@ export function ExperiencesStep({ value, onChange }: ExperiencesStepProps) {
   }
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-[13px] text-foreground-secondary">
         <span>Choose up to {MAX_EXPERIENCES_SELECTIONS} experiences</span>
-        <span className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-foreground">
+        <span className="font-medium tabular-nums text-foreground">
           {value.length} / {MAX_EXPERIENCES_SELECTIONS} selected
         </span>
       </div>
@@ -80,27 +80,25 @@ export function ExperiencesStep({ value, onChange }: ExperiencesStepProps) {
               aria-pressed={selected}
               onClick={() => handleToggle(option.value)}
               className={cn(
-                "group flex min-h-12 items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+                "group flex min-h-12 items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-left transition-[background-color,border-color,opacity,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
                 selected
-                  ? "border-primary bg-primary/[0.06] text-foreground ring-1 ring-primary/30"
+                  ? "border-primary bg-selection-bg text-foreground"
                   : atLimit
-                    ? "border-border/70 bg-muted/35 text-muted-foreground opacity-70 hover:opacity-90"
-                    : "border-border bg-card text-foreground hover:border-primary/45 hover:bg-muted/40"
+                    ? "border-border/75 bg-muted/50 text-muted-foreground opacity-65 hover:opacity-90"
+                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
               )}
             >
               <span className="flex items-center gap-3">
-                <span
+                <Icon
                   aria-hidden="true"
                   className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
+                    "size-4 shrink-0 transition-colors duration-180",
                     selected
-                      ? "border-primary/20 bg-primary text-primary-foreground"
-                      : "border-border/80 bg-muted/50 text-muted-foreground group-hover:text-foreground"
+                      ? "text-primary"
+                      : "text-muted-foreground group-hover:text-foreground"
                   )}
-                >
-                  <Icon className="size-4" />
-                </span>
-                <span className="text-[13.5px] font-medium leading-snug">
+                />
+                <span className="text-[14px] font-medium leading-snug">
                   {option.label}
                 </span>
               </span>
@@ -108,10 +106,10 @@ export function ExperiencesStep({ value, onChange }: ExperiencesStepProps) {
               <span
                 aria-hidden="true"
                 className={cn(
-                  "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                  "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
                   selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border text-transparent"
+                    ? "scale-100 border-primary bg-primary text-primary-foreground"
+                    : "scale-95 border-border-strong/70 text-transparent group-hover:border-primary/45"
                 )}
               >
                 <Check className="size-3 stroke-[2.5]" />
@@ -125,7 +123,7 @@ export function ExperiencesStep({ value, onChange }: ExperiencesStepProps) {
         <p
           role="status"
           aria-live="polite"
-          className="text-xs font-medium text-accent"
+          className="border-l-2 border-accent pl-3 text-[13px] font-medium text-accent"
         >
           {limitNotice}
         </p>

@@ -101,3 +101,28 @@ export function clearPendingDiscoveryProfile(): void {
     // Ignore storage restriction errors
   }
 }
+
+let discoverySessionVersion = 0;
+const discoverySessionListeners = new Set<() => void>();
+
+/**
+ * Signals `/discover` to start a fresh questionnaire instance when navigating from
+ * "Start a new discovery" while React <Activity> preserves route mounts.
+ */
+export function triggerDiscoveryReset(): void {
+  discoverySessionVersion += 1;
+  for (const listener of discoverySessionListeners) {
+    listener();
+  }
+}
+
+export function subscribeDiscoverySession(onStoreChange: () => void): () => void {
+  discoverySessionListeners.add(onStoreChange);
+  return () => {
+    discoverySessionListeners.delete(onStoreChange);
+  };
+}
+
+export function getDiscoverySessionSnapshot(): number {
+  return discoverySessionVersion;
+}
