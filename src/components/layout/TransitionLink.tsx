@@ -11,25 +11,26 @@ type TransitionLinkProps = LinkProps &
   };
 
 /**
- * Client-side Next.js Link coordinated with `AppShell` route transitions.
- * Preserves modifier-key clicks, prefetching, and native browser tab actions.
+ * Direct Next.js client `<Link>` coordinated cleanly with `AppShell`.
+ * Performs immediate prefetched client navigation with zero `setTimeout` exit
+ * delay, and smoothly returns scrolled home visits back to top when already on `/`.
  */
 export function TransitionLink({
   href,
   onClick,
   onNavigateClick,
   prefetch = true,
+  scroll = true,
   children,
   ...rest
 }: TransitionLinkProps) {
-  const { navigate, currentPath } = useRouteTransition();
+  const { currentPath } = useRouteTransition();
   const hrefString = typeof href === "string" ? href : href.pathname ?? "/";
 
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
     if (event.defaultPrevented) return;
 
-    // Allow native browser behavior for new tabs, middle clicks, or downloads
     if (
       event.button !== 0 ||
       event.metaKey ||
@@ -41,19 +42,25 @@ export function TransitionLink({
       return;
     }
 
-    event.preventDefault();
     onNavigateClick?.();
 
     const targetPath = hrefString.split("?")[0]?.split("#")[0] || "/";
     if (targetPath === currentPath) {
-      return;
+      event.preventDefault();
+      if (targetPath === "/" && typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
-
-    navigate(hrefString);
   }
 
   return (
-    <Link href={href} prefetch={prefetch} onClick={handleClick} {...rest}>
+    <Link
+      href={href}
+      prefetch={prefetch}
+      scroll={scroll}
+      onClick={handleClick}
+      {...rest}
+    >
       {children}
     </Link>
   );

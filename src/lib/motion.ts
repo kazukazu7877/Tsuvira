@@ -1,56 +1,46 @@
 /**
  * Centralised Tsuvira Motion System
  *
- * Restrained, predictable durations and easing curves shared across
- * route navigation, hero cartography, questionnaire steps, and controls.
- * Never uses spring bouncing, elastic overshoot, or competing animations.
+ * One coherent route entrance owner (`PageEntrance` in `template.tsx`) with
+ * calm, immediate opacity + subtle settle. Never layers competing exits,
+ * spring bounces, or heavy SVG stroke recalculations during route changes.
  */
 
 export const tsuviraMotion = {
   durations: {
     control: 0.16,
     selection: 0.18,
-    content: 0.24,
-    question: 0.28,
-    routeExit: 0.14,
-    routeEnter: 0.26,
-    heroReveal: 0.7,
-    atlasLine: 0.85,
+    content: 0.22,
+    question: 0.24,
+    routeEnter: 0.21,
+    heroReveal: 0.45,
   },
   easings: {
     entrance: [0.22, 1, 0.36, 1] as const,
-    exit: [0.4, 0, 1, 1] as const,
     interaction: [0.2, 0.7, 0.2, 1] as const,
   },
   variants: {
     route: {
-      initial: { opacity: 0, y: 6 },
+      initial: { opacity: 0, y: 4 },
       animate: { opacity: 1, y: 0 },
-      exit: { opacity: 0, y: -4 },
     },
     editorialReveal: {
-      initial: { opacity: 0, y: 10 },
+      initial: { opacity: 0, y: 8 },
       animate: { opacity: 1, y: 0 },
     },
     imageReveal: {
-      initial: { opacity: 0, scale: 1.025 },
+      initial: { opacity: 0, scale: 1.02 },
       animate: { opacity: 1, scale: 1 },
     },
   },
-  landingStagger: {
-    atlas: 0.04,
-    headline: 0.08,
-    copy: 0.18,
-    cta: 0.26,
-  },
-  reviewItemStagger: 0.03,
+  reviewItemStagger: 0.025,
   blurText: {
     effect: "focus" as const,
     animateBy: "words" as const,
     trigger: "load" as const,
-    stepDurationSeconds: 0.25,
-    delayMs: 45,
-    blurPx: 6,
+    stepDurationSeconds: 0.24,
+    delayMs: 40,
+    blurPx: 5,
     distancePx: 0,
     loop: false,
   },

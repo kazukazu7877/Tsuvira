@@ -7,19 +7,30 @@ import { cn } from "@/lib/utils";
 
 function getRouteContextLabel(pathname: string): string | null {
   if (pathname === "/discover") return "Discovery";
-  if (pathname === "/recommendations") return "Travel brief";
+  if (pathname === "/recommendations") return "Your shortlist";
   if (pathname.startsWith("/destinations/")) return "Destination guide";
   return null;
 }
 
-function RouteContextLabel() {
+function RouteContextAction() {
   const pathname = usePathname();
   const contextLabel = getRouteContextLabel(pathname);
+
+  if (pathname === "/") {
+    return (
+      <TransitionLink
+        href="/discover"
+        className="shrink-0 text-[13.5px] font-medium text-foreground-secondary transition-colors hover:text-foreground"
+      >
+        Start discovery
+      </TransitionLink>
+    );
+  }
 
   if (!contextLabel) return null;
 
   return (
-    <span className="shrink-0 text-[13px] font-medium text-foreground-secondary">
+    <span className="shrink-0 text-[13.5px] font-medium text-foreground-secondary">
       {contextLabel}
     </span>
   );
@@ -28,25 +39,25 @@ function RouteContextLabel() {
 /**
  * Persistent TSUVIRA editorial header mounted once in `AppShell`.
  * Keeps logo geometry, hairline rhythm, and wordmark completely stationary
- * across internal route transitions.
+ * across internal route transitions with zero backdrop-filter compositing flash.
  */
 export function BrandHeader({ className }: { className?: string }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 w-full border-b border-border/80 bg-background/95 text-foreground backdrop-blur-xs",
+        "sticky top-0 z-30 w-full border-b border-border/80 bg-background text-foreground",
         className
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[74rem] items-center justify-between gap-4 px-5 sm:h-[4.25rem] sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-15 max-w-[74rem] items-center justify-between gap-4 px-5 sm:h-16 sm:px-8 lg:px-12">
         <TransitionLink
           href="/"
           aria-label="TSUVIRA home"
-          className="group inline-flex min-w-0 items-center gap-3 rounded-sm py-1.5 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group inline-flex min-w-0 items-center gap-2.5 rounded-sm py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <span
             aria-hidden="true"
-            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card text-primary transition-colors duration-200 group-hover:border-primary"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-card text-primary transition-colors duration-150 group-hover:border-primary"
           >
             <svg
               viewBox="0 0 24 24"
@@ -66,13 +77,13 @@ export function BrandHeader({ className }: { className?: string }) {
               />
             </svg>
           </span>
-          <span className="font-display text-xl font-medium tracking-[0.18em] text-foreground sm:text-[1.4rem]">
+          <span className="font-display text-[19px] font-medium tracking-[0.18em] text-foreground sm:text-[21px]">
             TSUVIRA
           </span>
         </TransitionLink>
 
         <Suspense fallback={null}>
-          <RouteContextLabel />
+          <RouteContextAction />
         </Suspense>
       </div>
     </header>
