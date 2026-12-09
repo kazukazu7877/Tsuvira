@@ -2,16 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Compass } from "lucide-react";
+import { AskTsuviraPanel } from "@/components/recommendations/AskTsuviraPanel";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { EditorialReveal } from "@/components/motion/MotionPrimitives";
 import { buttonVariants } from "@/components/ui/button";
+import type { ExplainedDestinationItem } from "@/lib/ai/service";
 import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
+import type { DiscoveryProfile } from "@/lib/discovery/types";
 import { formatQuestionAnswerSummary } from "@/lib/discovery/validation";
 import { tsuviraMotion } from "@/lib/motion";
 import {
   clearPendingDiscoveryProfile,
   readPendingDiscoveryProfile,
   requestDestinationRecommendations,
+  savePendingDiscoveryProfile,
   triggerDiscoveryReset,
 } from "@/lib/recommendations/service";
 import type { RecommendationServiceResponse } from "@/lib/recommendations/types";
@@ -20,28 +24,34 @@ import { cn } from "@/lib/utils";
 /**
  * Customer-facing `/recommendations` presentation.
  * Uses restrained Newsreader + Source Sans 3 hierarchy on Limestone paper,
- * displays ranked verified destinations and honest limitations, and keeps all
- * internal weights, formulas, and raw structures hidden.
+ * displays ranked verified destinations and honest limitations, and integrates
+ * optional Gemini-powered companion assistance without altering engine ranking.
  */
 export function RecommendationShell() {
   const [response, setResponse] =
     useState<RecommendationServiceResponse | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null);
+  const [aiExplanations, setAiExplanations] = useState<
+    Record<string, ExplainedDestinationItem>
+  >({});
+  const [originalProfile, setOriginalProfile] =
+    useState<DiscoveryProfile | null>(null);
 
   useEffect(() => {
     let active = true;
 
     async function hydrateBrief() {
-      const profile = readPendingDiscoveryProfile();
-      if (!profile) {
-        if (active) setLoaded(true);
-        return;
-      }
+      try {
+        const profile = readPendingDiscoveryProfile();
+        if (!profile) return;
 
-      const result = await requestDestinationRecommendations(profile);
-      if (active) {
-        setResponse(result);
-        setLoaded(true);
+        const result = await requestDestinationRecommendations(profile);
+        if (active) {
+          setResponse(result);
+        }
+      } finally {
+        if (active) setLoaded(true);
       }
     }
 
@@ -51,6 +61,51 @@ export function RecommendationShell() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch("/api/ai/status", { signal: AbortSignal.timeout(4000) })
+      .then((r) =>
+        r.ok ? (r.json() as Promise<{ configured?: boolean }>) : null
+      )
+      .then((data) => {
+        if (active) {
+          setAiConfigured(Boolean(data?.configured));
+        }
+      })
+      .catch(() => {
+        if (active) setAiConfigured(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function applyUpdatedProfile(
+    nextProfile: DiscoveryProfile,
+    preserveOriginal: boolean
+  ) {
+    if (preserveOriginal && !originalProfile && response) {
+      setOriginalProfile(response.profile);
+    }
+    savePendingDiscoveryProfile(nextProfile);
+    setAiExplanations({});
+    const nextResult = await requestDestinationRecommendations(nextProfile);
+    setResponse(nextResult);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function handleExplanationsReady(items: readonly ExplainedDestinationItem[]) {
+    const map: Record<string, ExplainedDestinationItem> = {};
+    for (const item of items) {
+      map[item.destinationId] = item;
+    }
+    setAiExplanations(map);
+  }
 
   if (!loaded) {
     return (
@@ -184,16 +239,28 @@ export function RecommendationShell() {
                           </TransitionLink>
                         </h3>
                         <p className="max-w-2xl text-[15.5px] leading-relaxed text-foreground-secondary">
-                          {destination.identity.editorialSummary}
+                          {aiExplanations[destination.identity.slug]?.personalSummary ??
+                            destination.identity.editorialSummary}
                         </p>
                       </div>
 
-                      {item.reasons.length > 0 && (
-                        <ul className="space-y-1.5 border-l-2 border-primary/30 pl-4 text-[15px] leading-relaxed text-foreground">
-                          {item.reasons.map((reason, rIdx) => (
-                            <li key={rIdx}>{reason}</li>
-                          ))}
-                        </ul>
+                      {aiExplanations[destination.identity.slug] ? (
+                        <div className="space-y-2 border-l-2 border-primary/40 pl-4 text-[15px] leading-relaxed text-foreground">
+                          <p>
+                            {aiExplanations[destination.identity.slug].preferenceFit}
+                          </p>
+                          <p className="text-[14px] text-foreground-secondary">
+                            {aiExplanations[destination.identity.slug].tradeOffOrLimit}
+                          </p>
+                        </div>
+                      ) : (
+                        item.reasons.length > 0 && (
+                          <ul className="space-y-1.5 border-l-2 border-primary/30 pl-4 text-[15px] leading-relaxed text-foreground">
+                            {item.reasons.map((reason, rIdx) => (
+                              <li key={rIdx}>{reason}</li>
+                            ))}
+                          </ul>
+                        )
                       )}
 
                       <dl className="grid grid-cols-1 gap-3 pt-1 text-sm sm:grid-cols-2">
@@ -287,6 +354,31 @@ export function RecommendationShell() {
               </TransitionLink>
             </div>
           </section>
+        </EditorialReveal>
+      )}
+
+      {hasMatches && (
+        <EditorialReveal delay={0.14} distanceY={8}>
+          <AskTsuviraPanel
+            profile={response.profile}
+            destinations={response.destinations}
+            aiConfigured={aiConfigured}
+            aiExplanations={aiExplanations}
+            onExplanationsReady={handleExplanationsReady}
+            onApplyConfirmedRefinement={(nextProfile) =>
+              applyUpdatedProfile(nextProfile, true)
+            }
+            onRevertRefinement={
+              originalProfile
+                ? () => {
+                    const reverted = originalProfile;
+                    setOriginalProfile(null);
+                    applyUpdatedProfile(reverted, false);
+                  }
+                : undefined
+            }
+            hasAppliedRefinement={Boolean(originalProfile)}
+          />
         </EditorialReveal>
       )}
 
