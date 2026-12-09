@@ -49,6 +49,9 @@ const questions = await import("@/lib/discovery/questions");
 const validation = await import("@/lib/discovery/validation");
 const originResolver = await import("@/lib/discovery/origin-resolver");
 const destCatalogue = await import("@/lib/destinations/catalogue");
+const destImages = await import("@/data/destinations/images");
+const horizonTheme = await import("@/lib/destinations/horizon-theme");
+const personalisation = await import("@/lib/destinations/personalisation");
 const recConfig = await import("@/lib/recommendations/config");
 const recService = await import("@/lib/recommendations/service");
 
@@ -676,4 +679,64 @@ test("13. weighted priority ordering, deterministic slug tie-breaking, <5 and 0 
   });
   assert.equal(emptyRes.status, "catalog-unconfigured");
   assert.equal(emptyRes.destinations.length, 0);
+});
+
+// --- F. Horizon Archetypes, Personalised Dossiers & Local Asset Integrity ---
+
+test("14. hero photograph and all verified destination images exist locally with open license metadata", () => {
+  const heroPath = path.join(workspaceRoot, "public", "images", "tsuvira-home-hero.webp");
+  assert.equal(fs.existsSync(heroPath), true, "tsuvira-home-hero.webp must exist in public/images/");
+  assert.ok(fs.statSync(heroPath).size > 10_000);
+
+  for (const dest of destCatalogue.getAllVerifiedDestinations()) {
+    const asset = destImages.getDestinationImageAsset(dest.identity.slug);
+    assert.ok(asset, `Missing verified image manifest for ${dest.identity.slug}`);
+    const fullImg = path.join(workspaceRoot, "public", asset.localPath.replace(/^\//, ""));
+    assert.equal(fs.existsSync(fullImg), true, `Missing local asset ${asset.localPath}`);
+    assert.ok(/CC BY|CC0|Public domain/i.test(asset.license));
+  }
+});
+
+test("15. Horizon scenery adapts appropriately per destination geography without generic mountains everywhere", () => {
+  const leh = destCatalogue.getDestinationBySlug("leh");
+  const dubrovnik = destCatalogue.getDestinationBySlug("dubrovnik");
+  const kyoto = destCatalogue.getDestinationBySlug("kyoto");
+  const singapore = destCatalogue.getDestinationBySlug("singapore");
+  const ubud = destCatalogue.getDestinationBySlug("ubud");
+
+  assert.equal(horizonTheme.resolveHorizonTheme(leh).archetype, "mountain");
+  assert.equal(horizonTheme.resolveHorizonTheme(dubrovnik).archetype, "coastal");
+  assert.equal(horizonTheme.resolveHorizonTheme(kyoto).archetype, "historic-city");
+  assert.equal(horizonTheme.resolveHorizonTheme(singapore).archetype, "island");
+  assert.equal(horizonTheme.resolveHorizonTheme(ubud).archetype, "forest-valley");
+});
+
+test("16. destination exploration sections A–I personalise cleanly to DiscoveryProfile and handle missing profile", () => {
+  const leh = destCatalogue.getDestinationBySlug("leh");
+  assert.ok(leh);
+
+  // Without user brief: falls back to neutral factual view without claiming trip fit
+  const unpersonalised = personalisation.buildPersonalisedDestinationView(leh, null);
+  assert.equal(unpersonalised.hasProfile, false);
+  assert.equal(unpersonalised.isDomesticToUser, null);
+  assert.match(unpersonalised.budgetAndPractical.originNote, /discovery brief/i);
+
+  // With Indian origin + nature/hiking July profile: marks domestic, July climate & 3,500m elevation considerations
+  const personalised = personalisation.buildPersonalisedDestinationView(
+    leh,
+    makeProfile({
+      departureLocation: "Delhi, India",
+      travelWindow: { months: ["July"], flexible: false },
+      motivation: "adventure",
+      surroundings: ["mountains"],
+      experiences: ["hiking", "scenic-drives"],
+      travelPace: "active",
+    })
+  );
+  assert.equal(personalised.hasProfile, true);
+  assert.equal(personalised.isDomesticToUser, true);
+  assert.equal(personalised.seasonalAssessment.selectedMonthsData[0]?.month, "July");
+  assert.ok(personalised.matchingExperiences.some((e) => e.id === "hiking"));
+  assert.ok(personalised.worthConsidering.some((n) => n.includes("3,500")));
+  assert.match(personalised.budgetAndPractical.transportDisclosure, /not integrated or priced/i);
 });

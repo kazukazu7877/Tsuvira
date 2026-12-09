@@ -34,10 +34,10 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-atlantic: var(--primary);
-  --color-atlantic-hover: var(--primary-hover);
-  --color-atlantic-soft: var(--selection-bg);
-  --color-aged-highlight: var(--aged-highlight);
+  --color-slate: var(--mountain-slate);
+  --color-mist: var(--mountain-mist);
+  --color-sunlit: var(--sunlit);
+  --color-aged-highlight: var(--sunlit);
   --color-selection-bg: var(--selection-bg);
   --color-disabled-bg: var(--disabled-bg);
   --color-disabled-fg: var(--disabled-fg);
@@ -49,38 +49,41 @@
 }
 
 :root {
-  /* Limestone, Ink & Atlantic */
-  --background: #f3f1ea;
-  --background-secondary: #e9e7df;
-  --foreground: #252c2d;
-  --foreground-secondary: #5c6463;
-  --card: #faf9f5;
-  --card-foreground: #252c2d;
-  --popover: #faf9f5;
-  --popover-foreground: #252c2d;
+  /* Mountain Slate — calm morning mist, limestone neutral, slate blue, sparing sunlit gold */
+  --background: #f2f1ec;
+  --background-secondary: #e7e9e7;
+  --foreground: #252c32;
+  --foreground-secondary: #515a61;
+  --card: #f8f7f3;
+  --card-foreground: #252c32;
+  --popover: #f8f7f3;
+  --popover-foreground: #252c32;
 
-  --primary: #45636a;
-  --primary-hover: #344f55;
-  --primary-foreground: #faf9f5;
-  --secondary: #e9e7df;
-  --secondary-foreground: #252c2d;
+  --mountain-slate: #607991;
+  --mountain-mist: #a3afb3;
+  --sunlit: #c5ae82;
 
-  --muted: #e9e7df;
-  --muted-foreground: #5c6463;
-  --accent: #45636a;
-  --accent-hover: #344f55;
-  --accent-foreground: #faf9f5;
+  --primary: #51697f;
+  --primary-hover: #3f5468;
+  --primary-foreground: #f8f7f3;
+  --secondary: #e7e9e7;
+  --secondary-foreground: #252c32;
 
-  --destructive: #a45248;
-  --border: #d8d7cf;
-  --border-strong: #c1c0b7;
-  --input: #cbc9c0;
-  --ring: #45636a;
+  --muted: #e7e9e7;
+  --muted-foreground: #626c74;
+  --accent: #607991;
+  --accent-hover: #4a6278;
+  --accent-foreground: #f8f7f3;
 
-  --aged-highlight: #a58a65;
-  --selection-bg: #e4ebe8;
-  --disabled-bg: #eae8e0;
-  --disabled-fg: #8c918d;
+  --destructive: #9f4d44;
+  --border: #d7dad8;
+  --border-strong: #bfc5c4;
+  --input: #c6cccb;
+  --ring: #607991;
+
+  --selection-bg: #e7ecef;
+  --disabled-bg: #e5e7e4;
+  --disabled-fg: #959d9f;
   --radius: 0.5rem;
 }
 
@@ -98,13 +101,15 @@
   }
 
   html {
-    @apply font-sans;
     background-color: var(--background);
     color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    text-rendering: optimizeLegibility;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 }

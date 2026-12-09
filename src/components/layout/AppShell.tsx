@@ -40,6 +40,11 @@ function InnerAppShell({ children }: { children: React.ReactNode }) {
       }
 
       router.push(href, { scroll: true });
+      if (typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        });
+      }
     },
     [pathname, router]
   );

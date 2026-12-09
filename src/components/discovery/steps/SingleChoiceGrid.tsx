@@ -73,10 +73,10 @@ export function SingleChoiceGrid<TValue extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "group flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
+              "group flex min-h-12 w-full items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
               selected
-                ? "border-primary bg-selection-bg text-foreground"
-                : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
+                ? "border-slate bg-selection-bg text-foreground"
+                : "border-border bg-card/80 text-foreground hover:border-border-strong hover:bg-card"
             )}
           >
             <span className="flex items-baseline gap-3">
@@ -84,12 +84,12 @@ export function SingleChoiceGrid<TValue extends string>({
                 aria-hidden="true"
                 className={cn(
                   "w-5 shrink-0 text-xs font-medium tabular-nums transition-colors duration-180",
-                  selected ? "text-primary" : "text-muted-foreground"
+                  selected ? "text-primary" : "text-slate/75"
                 )}
               >
                 {formattedIdx}
               </span>
-              <span className="text-[14.5px] font-medium leading-snug sm:text-[15px]">
+              <span className="text-[14.5px] font-medium leading-snug">
                 {option.label}
               </span>
             </span>

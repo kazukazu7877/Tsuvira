@@ -23,8 +23,8 @@ interface QuestionShellProps {
 }
 
 /**
- * Quiet Cartography single-question stage inspired by @aadixc0de's Questionnaire.
- * Sits directly on the Limestone paper canvas without floating card borders.
+ * Refined consultation shell for Q01–Q10 on Mountain Slate ground.
+ * Fits standard laptop/desktop viewports comfortably without floating panel noise.
  */
 export function QuestionShell({
   question,
@@ -48,12 +48,10 @@ export function QuestionShell({
       className="mx-auto w-full max-w-[44rem]"
     >
       {/* Top progress header */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 text-sm font-medium text-foreground-secondary">
-            <span className="tabular-nums text-muted-foreground">
-              {formattedStep}
-            </span>
+          <span className="min-w-0 text-[13.5px] font-medium text-foreground-secondary">
+            <span className="tabular-nums text-slate">{formattedStep}</span>
             <span className="mx-2 text-border-strong">—</span>
             <span>{question.title}</span>
           </span>
@@ -83,13 +81,13 @@ export function QuestionShell({
                 aria-label={`Question ${item.stepNumber}: ${item.title}${isCurrent ? " (current)" : ""}`}
                 aria-current={isCurrent ? "step" : undefined}
                 className={cn(
-                  "h-1.5 w-full rounded-full transition-colors duration-240 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  "h-[3px] w-full rounded-full transition-colors duration-240 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   isCurrent
                     ? "bg-primary"
                     : isCompleted
-                      ? "bg-primary/55 hover:bg-primary/80"
+                      ? "bg-slate/60 hover:bg-slate/85"
                       : isUnlocked
-                        ? "bg-primary/25 hover:bg-primary/45"
+                        ? "bg-slate/28 hover:bg-slate/45"
                         : "cursor-not-allowed bg-border"
                 )}
               />
@@ -99,7 +97,7 @@ export function QuestionShell({
       </div>
 
       {/* Question Heading (BlurText used ONLY here) + Supporting Copy */}
-      <div className="mt-8 space-y-3 sm:mt-10">
+      <div className="mt-6 space-y-2 sm:mt-8">
         <div id={`question-heading-${question.id}`}>
           <BlurText
             key={question.id}
@@ -107,17 +105,17 @@ export function QuestionShell({
             effect="focus"
             animateBy="words"
             trigger="load"
-            stepDuration={0.25}
-            delay={45}
-            blur={6}
+            stepDuration={0.24}
+            delay={40}
+            blur={5}
             distance={0}
             loop={false}
             as="h1"
-            className="font-display text-[2.15rem] font-normal leading-[1.12] tracking-[-0.015em] text-foreground sm:text-[2.75rem]"
+            className="font-display text-[clamp(1.65rem,3vw,2.35rem)] font-normal leading-[1.15] tracking-[-0.015em] text-foreground"
           />
         </div>
 
-        <p className="max-w-xl text-[15px] leading-relaxed text-foreground-secondary sm:text-base">
+        <p className="max-w-[54ch] text-[14px] leading-relaxed text-foreground-secondary sm:text-[15px]">
           {question.description}
         </p>
       </div>
@@ -126,7 +124,7 @@ export function QuestionShell({
       <DirectionalStepTransition
         stepKey={question.id}
         direction={direction}
-        className="mt-7 sm:mt-8"
+        className="mt-6 sm:mt-7"
       >
         {children}
       </DirectionalStepTransition>
@@ -136,19 +134,19 @@ export function QuestionShell({
         <p
           role="alert"
           aria-live="polite"
-          className="mt-5 border-l-2 border-destructive pl-3.5 text-sm font-medium text-destructive"
+          className="mt-4 border-l-2 border-destructive pl-3.5 text-sm font-medium text-destructive"
         >
           {validationError}
         </p>
       ) : null}
 
       {/* Back & Continue navigation */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 sm:mt-10">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 sm:mt-8">
         <Button
           type="button"
           variant="outline"
           onClick={onBack}
-          className="h-11 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
+          className="h-10.5 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
         >
           <ArrowLeft className="size-4" />
           <span>{stepIndex === 0 ? "Home" : "Back"}</span>
@@ -160,7 +158,7 @@ export function QuestionShell({
               type="button"
               variant="ghost"
               onClick={onReturnToReview}
-              className="h-11 rounded-full px-4 text-sm font-medium text-primary transition-colors duration-160 hover:bg-selection-bg"
+              className="h-10.5 rounded-full px-4 text-sm font-medium text-primary transition-colors duration-160 hover:bg-selection-bg"
             >
               Back to review
             </Button>
@@ -169,7 +167,7 @@ export function QuestionShell({
           <Button
             type="button"
             onClick={onContinue}
-            className="h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
+            className="h-10.5 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
           >
             <span>Continue</span>
             <ArrowRight className="size-4" />

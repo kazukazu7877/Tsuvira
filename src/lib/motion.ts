@@ -1,19 +1,19 @@
 /**
- * Centralised Tsuvira Motion System
+ * Centralised Tsuvira Motion System — Mountain Slate
  *
- * One coherent route entrance owner (`PageEntrance` in `template.tsx`) with
- * calm, immediate opacity + subtle settle. Never layers competing exits,
- * spring bounces, or heavy SVG stroke recalculations during route changes.
+ * One unified route transition owner (`PageEntrance` in `template.tsx`) with
+ * zero blank exit frames (`opacity: 0.88 -> 1`), restrained question slides,
+ * and reduced-motion compliance throughout.
  */
 
 export const tsuviraMotion = {
   durations: {
     control: 0.16,
     selection: 0.18,
-    content: 0.22,
-    question: 0.24,
-    routeEnter: 0.21,
-    heroReveal: 0.45,
+    content: 0.24,
+    question: 0.26,
+    routeEnter: 0.2,
+    heroReveal: 0.4,
   },
   easings: {
     entrance: [0.22, 1, 0.36, 1] as const,
@@ -21,7 +21,7 @@ export const tsuviraMotion = {
   },
   variants: {
     route: {
-      initial: { opacity: 0, y: 4 },
+      initial: { opacity: 0.88, y: 2 },
       animate: { opacity: 1, y: 0 },
     },
     editorialReveal: {
@@ -29,7 +29,7 @@ export const tsuviraMotion = {
       animate: { opacity: 1, y: 0 },
     },
     imageReveal: {
-      initial: { opacity: 0, scale: 1.02 },
+      initial: { opacity: 0.92, scale: 1.01 },
       animate: { opacity: 1, scale: 1 },
     },
   },

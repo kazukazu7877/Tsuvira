@@ -6,23 +6,17 @@ Tsuvira is an AI-powered travel discovery and destination recommendation platfor
 
 ## Current Development Stage
 
-**Milestone 3 — Homepage Storytelling, Single-Owner Transitions & Gemini Travel Companion**
+**Complete Product Redesign, Authentic Destination Photography & Horizon Exploration**
 
-Tsuvira pairs a refined **Quiet Cartography** editorial interface (`Limestone`, `Ink` & `Atlantic`, `Newsreader` + `Source Sans 3`) and a persistent single-header navigation system with a deterministic 24-destination recommendation engine and an optional, server-grounded Google Gemini companion (`Ask Tsuvira`).
+Tsuvira pairs its **Mountain Slate** editorial visual system (`#F2F1EC` canvas, `#F8F7F3` clean surfaces, `#252C32` primary ink, `#607991` / `#51697F` muted mountain slate blue, `Literata` + `Work Sans`) with:
 
-## Implemented Features
-
-- **Smooth Navigation & Editorial Homepage (`/`):**
-  - Persistent single-instance header (`BrandHeader` in `AppShell`) with zero-delay Next.js `<Link prefetch>` navigation and a single route entrance owner (`PageEntrance` in `template.tsx`).
-  - Refined typographic hero (`Find somewhere that feels right.`, `YOUR NEXT DESTINATION, DISCOVERED.`, and `OpenAtlasIllustration` SVG) flowing into a three-chapter editorial scroll story (`Start with the journey you have in mind`, `The right destination is about the whole journey`, `Up to five places worth getting to know`) and a closing discovery invitation.
-- **Guided Discovery Questionnaire (`/discover`):**
-  - Ten finalised questions presented one step at a time with directional transitions, progress segment navigation with forward-jump protection, and ISO origin-country resolution (`Q01`).
-- **Verified Starter Catalogue & Deterministic Engine (`src/data/destinations/`, `src/lib/destinations/`, `src/lib/recommendations/`):**
-  - 24 curated destinations backed by registered provenance (WMO World Weather Information Service normals, cited met-office WeatherBox records, Wikipedia/GeoNames geography, and official tourism portals).
-  - Deterministic hard-constraint filtering and normalised weighting returning up to five ranked destinations without fabricated airfares, connections, or live availability.
-- **Server-Side AI Companion (`src/lib/ai/`, `src/app/api/ai/`, `AskTsuviraPanel`):**
-  - Built against the Google Gemini Developer API using `@google/genai` (configurable `GEMINI_MODEL`, defaulting to stable `gemini-3.8-flash`) strictly on the server with Zod validation, payload size/rate limits, request timeouts, deterministic fallbacks, and user consent disclosure before sending any context.
-  - AI assists exclusively with personalised shortlist explanations (`/api/ai/explain-shortlist`), comparative Q&A (`Ask Tsuvira` via `/api/ai/ask`), and structured preference-adjustment proposals confirmed explicitly by the user (`/api/ai/refine`). It never reorders, adds, or fabricates destinations.
+- **Photograph-Led Homepage (`/`):** Built around the user-supplied mountain sunrise horizon photograph (`public/images/tsuvira-home-hero.webp`), a single persistent header without redundant top-right calls to action, and a connected three-stage editorial explanation of how Tsuvira shapes up to five destination recommendations.
+- **Smooth Single-Owner Route Transitions (`src/components/layout/`):** Persistent `<BrandHeader />` mounted once inside `<AppShell />`, prefetched Next.js `<Link />` transitions, clean scroll-to-top handling, and zero entrance/exit flicker when returning to `/`.
+- **Guided Consultation Questionnaire (`/discover`):** All ten finalised questions presented one step at a time with directional motion transitions, segmented navigation, inline validation, and ISO origin-country resolution (`Q01`).
+- **Editorial Results (`/recommendations`):** An asymmetrical `#01` lead destination feature and `#02`–`#05` two-column gallery paired with verified local Wikimedia Commons destination photography, natural preference reasoning, practical daily caveats, and optional Gemini explanations (`Ask Tsuvira`).
+- **Horizon Destination Exploration (`/destinations/[slug]`):** A scroll-driven Three.js WebGL + GSAP `ScrollTrigger` atmospheric horizon scene tailored per geographical archetype (`mountain`, `coastal`, `island`, `historic-city`, `forest-valley`) with automatic off-screen `IntersectionObserver` pausing, `prefers-reduced-motion` static rendering, complete resource disposal, verified destination photo fallback, and nine structured, profile-aware sections (`A`–`I`).
+- **Verified Starter Catalogue & Deterministic Engine (`src/data/destinations/`, `src/lib/destinations/`, `src/lib/recommendations/`):** 24 curated destinations backed by registered provenance (WMO World Weather Information Service normals, cited met-office WeatherBox records, GeoNames/Wikipedia geography, and official tourism portals) scored deterministically without fabricating live airfares or availability.
+- **Server-Side AI Companion (`src/lib/ai/`, `src/app/api/ai/`):** Built against the Google Gemini Developer API using `@google/genai` (configurable `GEMINI_MODEL`) strictly on the server with Zod schema validation, request rate limits, timeouts, deterministic fallbacks, and explicit user consent before transmitting preference context.
 
 ## Getting Started
 
@@ -44,7 +38,7 @@ GEMINI_API_KEY=your_server_api_key
 GEMINI_MODEL=gemini-3.8-flash
 ```
 
-Never place `GEMINI_API_KEY` inside a `NEXT_PUBLIC_` variable or commit `.env.local`. Without `GEMINI_API_KEY`, the full deterministic discovery flow, verified shortlist, and destination guides continue working normally while AI panels display a clear setup notice.
+Never place `GEMINI_API_KEY` inside a `NEXT_PUBLIC_` variable or commit `.env.local`. Without `GEMINI_API_KEY`, the complete discovery journey, deterministic shortlist ranking, verified photography, Horizon WebGL scenes, and destination guides continue functioning normally.
 
 ### Local Development
 
@@ -64,8 +58,9 @@ npx tsc --noEmit
 npm run build
 ```
 
-## Provenance & Component Notes
+## Photography, Horizon & Data Provenance
 
-- **Authoritative Sources:** Geographical coordinates, elevations, and monthly climatology figures in `src/data/destinations/` trace directly to WMO World Weather Information Service city normals, cited met-office WeatherBox records, and official civic/tourism portals listed in `src/data/destinations/sources.ts`.
-- **Gemini Usage Terms Note:** Google's Gemini Developer API Free Tier notes that submitted content may be used by Google to improve products, whereas Paid Tier requests are not used for product improvement. Tsuvira strips departure location/origin fields before calling Gemini and requires explicit user opt-in before transmitting preference context.
-- **Return Transport & Live Availability:** `TravelCostProvider` and transfer counts in `RouteFeasibilityProvider` remain unconfigured (`unknown`) by default until a live fare/route integration is supplied.
+- **Homepage Hero Photograph (`public/images/tsuvira-home-hero.webp`):** Prepared locally from the user-supplied mountain sunrise landscape photograph (`1024 × 576` WebP; replaceable in-place if a `2048 × 1152` master is supplied). Note: the earlier archival `public/images/hero-lofoten.jpg` asset remains preserved inside `public/images/`.
+- **Destination Photography (`public/images/destinations/`):** All 24 local destination images originate from Wikimedia Commons under verified open licences (`CC0`, `Public domain`, `CC BY`, and `CC BY-SA`), with complete artist names, licence strings, and canonical Commons URLs recorded in [src/data/destinations/images.ts](src/data/destinations/images.ts).
+- **Authoritative Geographical & Climate Records:** Coordinates, elevations, and 12-month climatology figures trace directly to sources catalogued in [src/data/destinations/sources.ts](src/data/destinations/sources.ts).
+- **Return Transport & Live Availability:** `TravelCostProvider` and transfer counts in `RouteFeasibilityProvider` remain intentionally unconfigured (`unknown`) until a live transport integration is connected; return fares are never guessed or invented.

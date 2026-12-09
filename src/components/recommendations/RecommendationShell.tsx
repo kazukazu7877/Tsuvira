@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Compass } from "lucide-react";
-import { AskTsuviraPanel } from "@/components/recommendations/AskTsuviraPanel";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { EditorialReveal } from "@/components/motion/MotionPrimitives";
+import { AskTsuviraPanel } from "@/components/recommendations/AskTsuviraPanel";
 import { buttonVariants } from "@/components/ui/button";
+import { getDestinationImageAsset } from "@/data/destinations/images";
 import type { ExplainedDestinationItem } from "@/lib/ai/service";
 import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
 import type { DiscoveryProfile } from "@/lib/discovery/types";
 import { formatQuestionAnswerSummary } from "@/lib/discovery/validation";
-import { tsuviraMotion } from "@/lib/motion";
 import {
   clearPendingDiscoveryProfile,
   readPendingDiscoveryProfile,
@@ -18,14 +19,23 @@ import {
   savePendingDiscoveryProfile,
   triggerDiscoveryReset,
 } from "@/lib/recommendations/service";
-import type { RecommendationServiceResponse } from "@/lib/recommendations/types";
+import type {
+  RankedDestinationRecommendation,
+  RecommendationServiceResponse,
+} from "@/lib/recommendations/types";
 import { cn } from "@/lib/utils";
+
+function formatTimingLabel(item: RankedDestinationRecommendation): string {
+  if (item.matchedMonths.length === 0) return "Flexible dates";
+  if (item.matchedMonths.length <= 3) return item.matchedMonths.join(", ");
+  return `${item.matchedMonths.slice(0, 3).join(", ")} & more`;
+}
 
 /**
  * Customer-facing `/recommendations` presentation.
- * Uses restrained Newsreader + Source Sans 3 hierarchy on Limestone paper,
- * displays ranked verified destinations and honest limitations, and integrates
- * optional Gemini-powered companion assistance without altering engine ranking.
+ * Uses a distinct editorial hierarchy: Lead #01 feature paired with verified
+ * destination photography, followed by an organised 2-up gallery for up to
+ * four additional eligible matches, Ask Tsuvira companion, and travel brief.
  */
 export function RecommendationShell() {
   const [response, setResponse] =
@@ -47,16 +57,13 @@ export function RecommendationShell() {
         if (!profile) return;
 
         const result = await requestDestinationRecommendations(profile);
-        if (active) {
-          setResponse(result);
-        }
+        if (active) setResponse(result);
       } finally {
         if (active) setLoaded(true);
       }
     }
 
     hydrateBrief();
-
     return () => {
       active = false;
     };
@@ -70,9 +77,7 @@ export function RecommendationShell() {
         r.ok ? (r.json() as Promise<{ configured?: boolean }>) : null
       )
       .then((data) => {
-        if (active) {
-          setAiConfigured(Boolean(data?.configured));
-        }
+        if (active) setAiConfigured(Boolean(data?.configured));
       })
       .catch(() => {
         if (active) setAiConfigured(false);
@@ -109,34 +114,34 @@ export function RecommendationShell() {
 
   if (!loaded) {
     return (
-      <div className="mx-auto w-full max-w-[44rem] py-8 text-sm text-foreground-secondary">
-        Considering destinations for your travel brief...
+      <div className="mx-auto w-full max-w-[68rem] py-12 text-sm text-foreground-secondary">
+        Preparing destinations for your journey...
       </div>
     );
   }
 
   if (!response) {
     return (
-      <div className="mx-auto w-full max-w-[44rem]">
-        <EditorialReveal delay={0} distanceY={10}>
+      <div className="mx-auto w-full max-w-[46rem]">
+        <EditorialReveal delay={0} distanceY={8}>
           <section aria-labelledby="recommendation-empty-heading">
             <h1
               id="recommendation-empty-heading"
-              className="font-display text-[2.25rem] font-normal leading-[1.1] tracking-[-0.015em] text-foreground sm:text-[2.85rem]"
+              className="font-display text-[clamp(1.85rem,3.2vw,2.6rem)] font-normal leading-[1.12] tracking-[-0.015em] text-foreground"
             >
               Begin with your travel brief
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-foreground-secondary">
+            <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-foreground-secondary sm:text-[16px]">
               Answer ten brief questions about when you hope to travel, your
-              budget, companions and surroundings so Tsuvira can look for
-              destinations that suit your journey.
+              budget, companions, and surroundings so Tsuvira can identify places
+              that fit your plans.
             </p>
-            <div className="mt-8">
+            <div className="mt-7">
               <TransitionLink
                 href="/discover"
                 className={cn(
                   buttonVariants({ variant: "default" }),
-                  "h-12 rounded-full bg-primary px-7 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
+                  "h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
                 )}
               >
                 <Compass className="size-4" />
@@ -151,174 +156,278 @@ export function RecommendationShell() {
 
   const hasMatches =
     response.status === "matched" && response.destinations.length > 0;
-  const headingText = hasMatches
-    ? "Destinations for your journey"
-    : response.status === "origin-unresolved"
-      ? "Confirm your departure country"
-      : "No exact matches under every condition";
+  const leadDestination = hasMatches ? response.destinations[0] : null;
+  const secondaryDestinations = hasMatches
+    ? response.destinations.slice(1)
+    : [];
 
   return (
-    <div className="mx-auto w-full max-w-[44rem] space-y-12">
-      <EditorialReveal delay={0} distanceY={10}>
-        <section aria-labelledby="recommendation-ready-heading">
-          <p className="text-xs font-medium tracking-[0.12em] text-primary">
+    <div className="mx-auto w-full max-w-[68rem] space-y-14">
+      {/* Editorial Introduction */}
+      <EditorialReveal delay={0} distanceY={8}>
+        <section
+          aria-labelledby="recommendation-ready-heading"
+          className="border-b border-border pb-8"
+        >
+          <p className="text-[12px] font-medium tracking-[0.06em] text-slate">
             Departing from {response.profile.departureLocation}
           </p>
           <h1
             id="recommendation-ready-heading"
-            className="mt-2 font-display text-[2.25rem] font-normal leading-[1.08] tracking-[-0.015em] text-foreground sm:text-[3rem]"
+            className="mt-2 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-normal leading-[1.1] tracking-[-0.015em] text-foreground"
           >
-            {headingText}
+            {hasMatches
+              ? "A few places worth getting to know."
+              : response.status === "origin-unresolved"
+                ? "Confirm your departure country"
+                : "No exact matches under every condition"}
           </h1>
-          <p className="mt-4 max-w-xl text-[16.5px] leading-relaxed text-foreground-secondary">
-            {response.message}
+          <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-foreground-secondary sm:text-[16px]">
+            {hasMatches
+              ? "Based on the journey you described, here are the destinations worth exploring first."
+              : response.message}
           </p>
         </section>
       </EditorialReveal>
 
-      {hasMatches ? (
-        <section
-          aria-labelledby="recommended-destinations-heading"
-          className="space-y-2"
-        >
-          <EditorialReveal delay={0.05} distanceY={8}>
-            <div className="border-b border-border pb-3">
-              <h2
-                id="recommended-destinations-heading"
-                className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary"
-              >
-                RECOMMENDED DESTINATIONS
-              </h2>
-            </div>
+      {hasMatches && leadDestination ? (
+        <>
+          {/* Featured #01 Recommendation */}
+          <EditorialReveal delay={0.04} distanceY={8}>
+            <article
+              aria-labelledby={`dest-title-${leadDestination.destination.identity.slug}`}
+              className="grid grid-cols-1 items-center gap-8 border-b border-border pb-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12"
+            >
+              {(() => {
+                const leadImg = getDestinationImageAsset(
+                  leadDestination.destination.identity.slug
+                );
+                if (!leadImg) return null;
+                return (
+                  <div className="space-y-2">
+                    <TransitionLink
+                      href={`/destinations/${leadDestination.destination.identity.slug}`}
+                      className="group relative block aspect-[16/10] w-full overflow-hidden rounded-lg border border-border/80 bg-secondary"
+                    >
+                      <Image
+                        src={leadImg.localPath}
+                        alt={leadImg.alt}
+                        fill
+                        priority
+                        sizes="(min-width: 1024px) 540px, 94vw"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                      />
+                    </TransitionLink>
+                    <p className="text-[11px] text-muted-foreground">
+                      Photo: {leadImg.artist} · {leadImg.license}
+                    </p>
+                  </div>
+                );
+              })()}
+
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                  <span className="font-medium tracking-[0.06em] text-slate">
+                    01 · {leadDestination.destination.identity.regionLabel}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {leadDestination.routeContext.isDomestic
+                      ? "Domestic"
+                      : "International"}
+                  </span>
+                </div>
+
+                <h2
+                  id={`dest-title-${leadDestination.destination.identity.slug}`}
+                  className="font-display text-[clamp(1.75rem,2.8vw,2.45rem)] font-normal leading-[1.12] tracking-[-0.015em] text-foreground"
+                >
+                  {leadDestination.destination.identity.name}
+                </h2>
+
+                <p className="text-[15px] leading-relaxed text-foreground-secondary">
+                  {aiExplanations[leadDestination.destination.identity.slug]
+                    ?.personalSummary ??
+                    leadDestination.destination.identity.editorialSummary}
+                </p>
+
+                {aiExplanations[leadDestination.destination.identity.slug] ? (
+                  <div className="space-y-2 border-l-2 border-slate/50 pl-4 text-[14.5px] leading-relaxed text-foreground">
+                    <p>
+                      {
+                        aiExplanations[
+                          leadDestination.destination.identity.slug
+                        ].preferenceFit
+                      }
+                    </p>
+                    <p className="text-[13.5px] text-foreground-secondary">
+                      {
+                        aiExplanations[
+                          leadDestination.destination.identity.slug
+                        ].tradeOffOrLimit
+                      }
+                    </p>
+                  </div>
+                ) : (
+                  leadDestination.reasons.length > 0 && (
+                    <ul className="space-y-1.5 border-l-2 border-slate/40 pl-4 text-[14.5px] leading-relaxed text-foreground">
+                      {leadDestination.reasons.slice(0, 3).map((reason, rIdx) => (
+                        <li key={rIdx}>{reason}</li>
+                      ))}
+                    </ul>
+                  )
+                )}
+
+                <dl className="grid grid-cols-1 gap-2 border-t border-border/80 pt-3.5 text-[13.5px] sm:grid-cols-2">
+                  <div>
+                    <dt className="text-[12px] text-muted-foreground">
+                      Timing
+                    </dt>
+                    <dd className="text-foreground">
+                      {formatTimingLabel(leadDestination)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[12px] text-muted-foreground">
+                      Practical spending note
+                    </dt>
+                    <dd className="text-foreground">
+                      {leadDestination.budgetContext.headline}
+                    </dd>
+                  </div>
+                </dl>
+
+                {leadDestination.caveatNotes[0] && (
+                  <p className="text-[13px] leading-relaxed text-foreground-secondary">
+                    Note: {leadDestination.caveatNotes[0]}
+                  </p>
+                )}
+
+                <div className="pt-2">
+                  <TransitionLink
+                    href={`/destinations/${leadDestination.destination.identity.slug}`}
+                    className={cn(
+                      buttonVariants({ variant: "default" }),
+                      "h-10.5 rounded-full bg-primary px-6 text-[13.5px] font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
+                    )}
+                  >
+                    <span>Explore destination</span>
+                    <ArrowRight className="size-4" />
+                  </TransitionLink>
+                </div>
+              </div>
+            </article>
           </EditorialReveal>
 
-          <ol className="divide-y divide-border">
-            {response.destinations.map((item, idx) => {
-              const { destination } = item;
-              const paddedRank = String(item.rank).padStart(2, "0");
-              const timingLabel =
-                item.matchedMonths.length > 0
-                  ? item.matchedMonths.slice(0, 4).join(", ") +
-                    (item.matchedMonths.length > 4 ? " & more" : "")
-                  : "Flexible season";
+          {/* Remaining Shortlisted Destinations (#02 – #05) */}
+          {secondaryDestinations.length > 0 && (
+            <section
+              aria-label="More destinations worth exploring"
+              className="space-y-8"
+            >
+              <div className="grid grid-cols-1 gap-x-9 gap-y-12 sm:grid-cols-2">
+                {secondaryDestinations.map((item) => {
+                  const { destination } = item;
+                  const slug = destination.identity.slug;
+                  const paddedRank = String(item.rank).padStart(2, "0");
+                  const photo = getDestinationImageAsset(slug);
 
-              return (
-                <li key={destination.id} className="py-7 first:pt-5 sm:py-8">
-                  <EditorialReveal
-                    delay={0.06 + idx * tsuviraMotion.reviewItemStagger}
-                    distanceY={8}
-                  >
-                    <article className="space-y-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <div className="flex items-baseline gap-3">
-                          <span className="tabular-nums text-xs font-semibold tracking-[0.12em] text-primary">
-                            {paddedRank}
+                  return (
+                    <article
+                      key={destination.id}
+                      className="flex flex-col justify-between space-y-4 border-b border-border/80 pb-8"
+                    >
+                      <div className="space-y-4">
+                        {photo && (
+                          <div className="space-y-1.5">
+                            <TransitionLink
+                              href={`/destinations/${slug}`}
+                              className="group relative block aspect-[16/10] w-full overflow-hidden rounded-lg border border-border/80 bg-secondary"
+                            >
+                              <Image
+                                src={photo.localPath}
+                                alt={photo.alt}
+                                fill
+                                sizes="(min-width: 640px) 46vw, 94vw"
+                                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                              />
+                            </TransitionLink>
+                            <p className="text-[11px] text-muted-foreground">
+                              {photo.artist} · {photo.license}
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex items-baseline justify-between gap-2 text-xs">
+                          <span className="font-medium tracking-[0.06em] text-slate">
+                            {paddedRank} · {destination.identity.regionLabel}
                           </span>
-                          <span className="text-xs font-medium tracking-[0.06em] text-foreground-secondary">
-                            {destination.identity.regionLabel}
+                          <span className="text-muted-foreground">
+                            {item.routeContext.isDomestic
+                              ? "Domestic"
+                              : "International"}
                           </span>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {item.routeContext.isDomestic
-                            ? "Domestic"
-                            : "International"}
-                        </span>
+
+                        <div className="space-y-1.5">
+                          <h2 className="font-display text-[clamp(1.45rem,2.2vw,1.85rem)] font-normal leading-[1.16] tracking-[-0.01em] text-foreground">
+                            <TransitionLink
+                              href={`/destinations/${slug}`}
+                              className="transition-colors hover:text-primary"
+                            >
+                              {destination.identity.name}
+                            </TransitionLink>
+                          </h2>
+                          <p className="text-[14.5px] leading-relaxed text-foreground-secondary">
+                            {aiExplanations[slug]?.personalSummary ??
+                              destination.identity.editorialSummary}
+                          </p>
+                        </div>
+
+                        {aiExplanations[slug] ? (
+                          <p className="border-l-2 border-slate/45 pl-3.5 text-[14px] leading-relaxed text-foreground">
+                            {aiExplanations[slug].preferenceFit}
+                          </p>
+                        ) : (
+                          item.reasons.length > 0 && (
+                            <ul className="space-y-1.5 border-l-2 border-slate/35 pl-3.5 text-[14px] leading-relaxed text-foreground">
+                              {item.reasons.slice(0, 2).map((reason, rIdx) => (
+                                <li key={rIdx}>{reason}</li>
+                              ))}
+                            </ul>
+                          )
+                        )}
                       </div>
 
-                      <div className="space-y-2">
-                        <h3 className="font-display text-[1.75rem] font-normal leading-[1.15] tracking-[-0.01em] text-foreground sm:text-[2.1rem]">
-                          <TransitionLink
-                            href={`/destinations/${destination.identity.slug}`}
-                            className="inline-flex items-baseline gap-2 transition-colors hover:text-primary"
-                          >
-                            <span>{destination.identity.name}</span>
-                            <ArrowUpRight
-                              aria-hidden="true"
-                              className="size-4 shrink-0 text-primary/80"
-                            />
-                          </TransitionLink>
-                        </h3>
-                        <p className="max-w-2xl text-[15.5px] leading-relaxed text-foreground-secondary">
-                          {aiExplanations[destination.identity.slug]?.personalSummary ??
-                            destination.identity.editorialSummary}
+                      <div className="space-y-3 pt-2">
+                        <p className="text-[12.5px] text-foreground-secondary">
+                          {formatTimingLabel(item)} ·{" "}
+                          {item.budgetContext.headline}
                         </p>
-                      </div>
 
-                      {aiExplanations[destination.identity.slug] ? (
-                        <div className="space-y-2 border-l-2 border-primary/40 pl-4 text-[15px] leading-relaxed text-foreground">
-                          <p>
-                            {aiExplanations[destination.identity.slug].preferenceFit}
-                          </p>
-                          <p className="text-[14px] text-foreground-secondary">
-                            {aiExplanations[destination.identity.slug].tradeOffOrLimit}
-                          </p>
-                        </div>
-                      ) : (
-                        item.reasons.length > 0 && (
-                          <ul className="space-y-1.5 border-l-2 border-primary/30 pl-4 text-[15px] leading-relaxed text-foreground">
-                            {item.reasons.map((reason, rIdx) => (
-                              <li key={rIdx}>{reason}</li>
-                            ))}
-                          </ul>
-                        )
-                      )}
-
-                      <dl className="grid grid-cols-1 gap-3 pt-1 text-sm sm:grid-cols-2">
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">
-                            Suited months
-                          </dt>
-                          <dd className="mt-0.5 text-foreground">
-                            {timingLabel}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">
-                            Spending outlook
-                          </dt>
-                          <dd className="mt-0.5 text-foreground">
-                            {item.budgetContext.headline}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <p className="text-[13.5px] leading-relaxed text-foreground-secondary">
-                        {item.budgetContext.detail}
-                      </p>
-
-                      {item.caveatNotes.length > 0 && (
-                        <div className="space-y-1 text-[13.5px] leading-relaxed text-foreground-secondary">
-                          {item.caveatNotes.map((note, cIdx) => (
-                            <p key={cIdx}>Note: {note}</p>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="pt-1">
                         <TransitionLink
-                          href={`/destinations/${destination.identity.slug}`}
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary-hover"
+                          href={`/destinations/${slug}`}
+                          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-primary transition-colors hover:text-primary-hover"
                         >
-                          <span>Explore {destination.identity.name}</span>
-                          <ArrowUpRight className="size-3.5" />
+                          <span>Explore destination</span>
+                          <ArrowRight className="size-3.5" />
                         </TransitionLink>
                       </div>
                     </article>
-                  </EditorialReveal>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
       ) : (
         <EditorialReveal delay={0.08} distanceY={8}>
           <section className="space-y-4 border-y border-border py-6">
             {response.suggestedRelaxations.length > 0 && (
               <div className="space-y-2">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary">
-                  WHAT NARROWED YOUR OPTIONS
+                <h2 className="text-xs font-medium tracking-[0.08em] text-slate">
+                  What narrowed your options
                 </h2>
-                <ul className="space-y-1.5 text-[15px] leading-relaxed text-foreground">
+                <ul className="space-y-1.5 text-[14.5px] leading-relaxed text-foreground">
                   {response.suggestedRelaxations.map((text, idx) => (
                     <li key={idx}>— {text}</li>
                   ))}
@@ -331,7 +440,7 @@ export function RecommendationShell() {
                 href="/discover"
                 className={cn(
                   buttonVariants({ variant: "default" }),
-                  "h-11 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
+                  "h-10.5 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
                 )}
               >
                 <Compass className="size-4" />
@@ -346,7 +455,7 @@ export function RecommendationShell() {
                 }}
                 className={cn(
                   buttonVariants({ variant: "outline" }),
-                  "h-11 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
+                  "h-10.5 rounded-full border-border-strong bg-transparent px-5 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
                 )}
               >
                 <ArrowLeft className="size-4" />
@@ -357,77 +466,78 @@ export function RecommendationShell() {
         </EditorialReveal>
       )}
 
+      {/* Ask Tsuvira Optional Companion */}
       {hasMatches && (
-        <EditorialReveal delay={0.14} distanceY={8}>
-          <AskTsuviraPanel
-            profile={response.profile}
-            destinations={response.destinations}
-            aiConfigured={aiConfigured}
-            aiExplanations={aiExplanations}
-            onExplanationsReady={handleExplanationsReady}
-            onApplyConfirmedRefinement={(nextProfile) =>
-              applyUpdatedProfile(nextProfile, true)
-            }
-            onRevertRefinement={
-              originalProfile
-                ? () => {
-                    const reverted = originalProfile;
-                    setOriginalProfile(null);
-                    applyUpdatedProfile(reverted, false);
-                  }
-                : undefined
-            }
-            hasAppliedRefinement={Boolean(originalProfile)}
-          />
-        </EditorialReveal>
+        <AskTsuviraPanel
+          profile={response.profile}
+          destinations={response.destinations}
+          aiConfigured={aiConfigured}
+          aiExplanations={aiExplanations}
+          onExplanationsReady={handleExplanationsReady}
+          onApplyConfirmedRefinement={(nextProfile) =>
+            applyUpdatedProfile(nextProfile, true)
+          }
+          onRevertRefinement={
+            originalProfile
+              ? () => {
+                  const reverted = originalProfile;
+                  setOriginalProfile(null);
+                  applyUpdatedProfile(reverted, false);
+                }
+              : undefined
+          }
+          hasAppliedRefinement={Boolean(originalProfile)}
+        />
       )}
 
+      {/* Practical Planning Notes */}
       {hasMatches &&
         (response.limitations.length > 0 ||
           response.suggestedRelaxations.length > 0) && (
-          <EditorialReveal delay={0.2} distanceY={8}>
-            <section
-              aria-labelledby="planning-notes-heading"
-              className="space-y-3 border-t border-border pt-6"
+          <section
+            aria-labelledby="planning-notes-heading"
+            className="space-y-2.5 border-t border-border pt-6"
+          >
+            <h2
+              id="planning-notes-heading"
+              className="text-xs font-medium tracking-[0.08em] text-slate"
             >
-              <h2
-                id="planning-notes-heading"
-                className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary"
-              >
-                PLANNING NOTES & LIMITATIONS
-              </h2>
-              {response.suggestedRelaxations.length > 0 && (
-                <ul className="space-y-1 text-sm leading-relaxed text-foreground-secondary">
-                  {response.suggestedRelaxations.map((item, idx) => (
-                    <li key={idx}>• {item}</li>
-                  ))}
-                </ul>
-              )}
-              {response.limitations.length > 0 && (
-                <ul className="space-y-1 text-sm leading-relaxed text-foreground-secondary">
-                  {response.limitations.map((item, idx) => (
-                    <li key={idx}>• {item}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </EditorialReveal>
+              Practical context &amp; limitations
+            </h2>
+            <ul className="space-y-1 text-[13.5px] leading-relaxed text-foreground-secondary">
+              {response.suggestedRelaxations.map((item, idx) => (
+                <li key={`rel-${idx}`}>— {item}</li>
+              ))}
+              {response.limitations.map((item, idx) => (
+                <li key={`lim-${idx}`}>— {item}</li>
+              ))}
+            </ul>
+          </section>
         )}
 
-      <section aria-labelledby="your-travel-brief-heading" className="space-y-2">
-        <EditorialReveal delay={0.08} distanceY={8}>
-          <div className="border-b border-border pb-3">
-            <h2
-              id="your-travel-brief-heading"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground-secondary"
-            >
-              YOUR TRAVEL BRIEF
-            </h2>
-          </div>
-        </EditorialReveal>
+      {/* Compact Discovery Brief Ledger */}
+      <section aria-labelledby="your-travel-brief-heading" className="space-y-3 border-t border-border pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2
+            id="your-travel-brief-heading"
+            className="text-xs font-medium tracking-[0.08em] text-slate"
+          >
+            Your travel brief
+          </h2>
+          <TransitionLink
+            href="/discover"
+            onNavigateClick={() => {
+              clearPendingDiscoveryProfile();
+              triggerDiscoveryReset();
+            }}
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+          >
+            <span>Start a new discovery</span>
+          </TransitionLink>
+        </div>
 
-        <dl className="divide-y divide-border/80">
-          {DISCOVERY_QUESTIONS.map((question, index) => {
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-border/80 pt-5 sm:grid-cols-2">
+          {DISCOVERY_QUESTIONS.map((question) => {
             const summaryItems = formatQuestionAnswerSummary(
               question.id,
               response.profile
@@ -435,73 +545,19 @@ export function RecommendationShell() {
             const padded = String(question.stepNumber).padStart(2, "0");
 
             return (
-              <EditorialReveal
-                key={question.id}
-                delay={0.08 + index * tsuviraMotion.reviewItemStagger}
-                distanceY={6}
-              >
-                <div className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[13.5rem_1fr] sm:items-baseline sm:gap-6 sm:py-4">
-                  <dt className="flex items-baseline gap-2.5 text-sm font-medium text-foreground-secondary">
-                    <span className="tabular-nums text-muted-foreground">
-                      {padded}
-                    </span>
-                    <span>{question.title}</span>
-                  </dt>
-                  <dd className="text-[15.5px] font-medium leading-snug text-foreground">
-                    {summaryItems.join(" · ")}
-                  </dd>
-                </div>
-              </EditorialReveal>
+              <div key={question.id} className="space-y-0.5">
+                <dt className="text-[12.5px] font-medium text-foreground-secondary">
+                  <span className="mr-2 tabular-nums text-slate">{padded}</span>
+                  {question.title}
+                </dt>
+                <dd className="text-[14.5px] font-medium text-foreground">
+                  {summaryItems.join(" · ")}
+                </dd>
+              </div>
             );
           })}
         </dl>
-
-        {hasMatches && (
-          <EditorialReveal delay={0.28} distanceY={8}>
-            <div className="flex flex-wrap items-center gap-3 pt-5">
-              <TransitionLink
-                href="/discover"
-                onNavigateClick={() => {
-                  clearPendingDiscoveryProfile();
-                  triggerDiscoveryReset();
-                }}
-                className={cn(
-                  buttonVariants({ variant: "outline" }),
-                  "h-11 rounded-full border-border-strong bg-transparent px-6 text-sm font-medium text-foreground transition-[background-color,border-color,transform] duration-160 hover:border-foreground/45 hover:bg-background-secondary active:scale-[0.985]"
-                )}
-              >
-                <ArrowLeft className="size-4" />
-                <span>Start a new discovery</span>
-              </TransitionLink>
-            </div>
-          </EditorialReveal>
-        )}
       </section>
-
-      <EditorialReveal delay={0.32} distanceY={8}>
-        <section
-          aria-labelledby="how-we-understand-heading"
-          className="border-t border-border pt-8"
-        >
-          <h2
-            id="how-we-understand-heading"
-            className="font-display text-2xl font-normal tracking-[-0.01em] text-foreground sm:text-[1.85rem]"
-          >
-            Your travel preferences, thoughtfully considered
-          </h2>
-          <div className="mt-3 max-w-xl space-y-3 text-base leading-relaxed text-foreground-secondary">
-            <p>
-              Each destination above is checked directly against your timing,
-              climate conditions, terrain needs, and budget context using
-              documented geographical and climatological records.
-            </p>
-            <p>
-              Where local transport fares or accessibility details remain
-              unverified, Tsuvira leaves them open rather than guessing.
-            </p>
-          </div>
-        </section>
-      </EditorialReveal>
     </div>
   );
 }

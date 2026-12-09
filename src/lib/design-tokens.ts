@@ -1,62 +1,62 @@
 /**
- * Centralised Tsuvira Design Tokens — Quiet Cartography
+ * Centralised Tsuvira Design Tokens — Mountain Slate
  *
- * Palette: Limestone, Ink & Atlantic.
- * Visual balance target: ~70% neutral limestone canvas & surfaces,
- * ~20% dark printing ink, ~8% Atlantic accent, sparing aged-brass highlight.
+ * Derived directly from Tsuvira's layered mountain sunrise hero:
+ * crisp morning limestone mist, dark forested foreground ink, muted
+ * mountain slate blue, and a sparing hint of warm morning sunlight.
  */
 
 export const tsuviraTokens = {
   colors: {
-    canvas: "#F3F1EA", // Limestone paper main ground
-    surface: "#FAF9F5", // Primary paper surface
-    surfaceSecondary: "#E9E7DF", // Secondary weathered limestone
+    canvas: "#F2F1EC",
+    surface: "#F8F7F3",
+    surfaceSecondary: "#E7E9E7",
     text: {
-      primary: "#252C2D", // Dark printing ink
-      secondary: "#5C6463", // Accessible slate-ink secondary copy (~5.4:1 on canvas)
-      muted: "#79807C", // Subtle archival metadata
-      disabled: "#919692",
+      primary: "#252C32",
+      secondary: "#515A61",
+      muted: "#6B747C",
+      disabled: "#959D9F",
     },
     accent: {
-      primary: "#45636A", // Weathered Atlantic
-      hover: "#344F55", // Deeper Atlantic hover
-      soft: "#E4EBE8", // Soft Atlantic tint for selected surfaces
-      foreground: "#FAF9F5",
-      highlight: "#A58A65", // Aged natural map-detail highlight (used sparingly)
+      slate: "#607991", // Signature muted mountain slate blue
+      primary: "#51697F", // High-contrast AA slate blue button/interactive fill
+      hover: "#3F5468",
+      mist: "#A3AFB3",
+      soft: "#E7ECEF",
+      foreground: "#F8F7F3",
+      sunlit: "#C5AE82", // Sparing sunrise horizon highlight
     },
     border: {
-      fine: "#D8D7CF",
-      strong: "#C1C0B7",
-      focus: "#45636A",
+      fine: "#D7DAD8",
+      strong: "#BFC5C4",
+      focus: "#607991",
     },
     state: {
-      error: "#A45248",
-      disabledSurface: "#EAE8E0",
-      selectionSurface: "#E4EBE8",
-      selectionBorder: "#45636A",
+      error: "#9F4D44",
+      disabledSurface: "#E5E7E4",
+      selectionSurface: "#E7ECEF",
+      selectionBorder: "#607991",
     },
   },
   typography: {
-    displayFontVar: "--font-tsuvira-display", // Newsreader
-    sansFontVar: "--font-tsuvira-sans", // Source Sans 3
+    displayFontVar: "--font-tsuvira-display", // Literata
+    sansFontVar: "--font-tsuvira-sans", // Work Sans
     scale: {
-      heroDisplay: "clamp(2.85rem, 6.2vw, 5.5rem)", // ~46px mobile -> 88px desktop
-      pageHeading: "clamp(2.25rem, 3.6vw, 3.5rem)", // ~36px mobile -> 56px desktop
-      sectionHeading: "clamp(1.75rem, 2.4vw, 2.35rem)", // ~28px mobile -> 38px desktop
-      subheading: "clamp(1.25rem, 1.6vw, 1.5rem)", // ~20px -> 24px
-      bodyLarge: "1.0625rem", // 17px
-      body: "1rem", // 16px
-      supporting: "0.875rem", // 14px
-      metadata: "0.8125rem", // 13px
+      heroHeadline: "clamp(2.15rem, 3.8vw, 3.375rem)", // ~34px mobile -> 54px desktop
+      sectionHeading: "clamp(1.6rem, 2.5vw, 2.4rem)", // ~26px mobile -> 38px desktop
+      subHeading: "clamp(1.25rem, 1.7vw, 1.55rem)",
+      body: "0.96875rem", // 15.5px
+      supporting: "0.90625rem", // 14.5px
+      metadata: "0.78125rem", // 12.5px
     },
   },
   spacing: {
     pageMaxWidth: "74rem",
-    editorialMaxWidth: "44rem",
+    editorialMaxWidth: "46rem",
   },
   radii: {
     control: "0.5rem",
-    surface: "0.625rem",
+    surface: "0.75rem",
     pill: "9999px",
   },
 } as const;

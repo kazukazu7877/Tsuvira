@@ -56,7 +56,7 @@ const PROSE_SURROUNDINGS: Readonly<Record<SurroundingsOption, string>> = {
   mountains: "mountain landscapes",
   beaches: "coastal beaches",
   islands: "island settings",
-  "forests-lakes": "forests and lake country",
+  "forests-lakes": "forests & lake country",
   deserts: "arid desert horizons",
   "vibrant-cities": "energetic cities",
   "historic-towns": "historic towns",

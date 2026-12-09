@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Source_Sans_3 } from "next/font/google";
+import { Literata, Work_Sans } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
-const tsuviraDisplay = Newsreader({
+const tsuviraDisplay = Literata({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
@@ -11,7 +11,7 @@ const tsuviraDisplay = Newsreader({
   display: "swap",
 });
 
-const tsuviraSans = Source_Sans_3({
+const tsuviraSans = Work_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-tsuvira-sans",
@@ -24,11 +24,11 @@ export const metadata: Metadata = {
     template: "%s · TSUVIRA",
   },
   description:
-    "Tsuvira helps travellers find destinations that fit their dates, available time, budget, companions, and pace.",
+    "Find a place that feels right for the way you want to travel.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F3F1EA",
+  themeColor: "#F2F1EC",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

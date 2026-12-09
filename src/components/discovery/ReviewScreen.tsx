@@ -36,17 +36,17 @@ export function ReviewScreen({
       className="mx-auto w-full max-w-[44rem]"
     >
       <EditorialReveal delay={0} distanceY={10}>
-        <div className="space-y-3 border-b border-border pb-7">
-          <p className="text-xs font-medium tracking-[0.12em] text-primary">
+        <div className="space-y-2.5 border-b border-border pb-6">
+          <p className="text-[12px] font-medium tracking-[0.08em] text-slate">
             Final review
           </p>
           <h1
             id="review-screen-heading"
-            className="font-display text-[2.25rem] font-normal leading-[1.1] tracking-[-0.015em] text-foreground sm:text-[2.85rem]"
+            className="font-display text-[clamp(1.7rem,2.9vw,2.35rem)] font-normal leading-[1.12] tracking-[-0.015em] text-foreground"
           >
             Review your journey brief
           </h1>
-          <p className="max-w-xl text-base leading-relaxed text-foreground-secondary">
+          <p className="max-w-[52ch] text-[14.5px] leading-relaxed text-foreground-secondary sm:text-[15px]">
             Look over the details you shared below. You can adjust any answer
             before continuing.
           </p>
@@ -64,15 +64,15 @@ export function ReviewScreen({
               delay={0.04 + index * tsuviraMotion.reviewItemStagger}
               distanceY={6}
             >
-              <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-4.5">
+              <div className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-4">
                 <div className="min-w-0 space-y-1">
-                  <dt className="flex items-baseline gap-2.5 text-sm font-medium text-foreground-secondary">
-                    <span className="tabular-nums text-muted-foreground">
+                  <dt className="flex items-baseline gap-2.5 text-[13.5px] font-medium text-foreground-secondary">
+                    <span className="tabular-nums text-slate">
                       {padded}
                     </span>
                     <span>{question.title}</span>
                   </dt>
-                  <dd className="text-[16px] font-medium leading-snug text-foreground">
+                  <dd className="text-[15px] font-medium leading-snug text-foreground sm:text-[15.5px]">
                     {summaryItems.join(" · ")}
                   </dd>
                 </div>

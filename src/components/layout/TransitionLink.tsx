@@ -50,6 +50,13 @@ export function TransitionLink({
       if (targetPath === "/" && typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+      return;
+    }
+
+    if (scroll && typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      });
     }
   }
 
