@@ -160,6 +160,8 @@ const UNSUPPORTED_LIVE_PATTERNS: readonly RegExp[] = [
   /\b(live flight|flight ticket[s]? cost|round[- ]?trip airfare costs|book now|seats remaining|rooms left)\b/i,
   /\b(weather forecast today|this week's forecast|currently raining|real-time weather)\b/i,
   /\b\d{1,3}%\s*(match|compatibility|score)\b/i,
+  /\bday\s*1\b[\s\S]*\bday\s*2\b/i,
+  /\b(day-by-day itinerary|hourly schedule|morning\s*:\s*.*afternoon\s*:)\b/i,
 ];
 
 export function containsUnsupportedClaim(text: string): boolean {

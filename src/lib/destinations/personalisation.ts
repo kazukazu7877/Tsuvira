@@ -51,6 +51,9 @@ export interface PersonalisedDestinationView {
   readonly whatToDiscover: readonly string[];
   readonly worthConsidering: readonly string[];
   readonly broughtTogetherSummary: string;
+  readonly landscapeSummary: string;
+  readonly culturalNotes: readonly string[];
+  readonly culinaryNotes: readonly string[];
 }
 
 const PROSE_MOTIVATION: Readonly<Record<MotivationOption, string>> = {
@@ -105,6 +108,49 @@ const PROSE_PACE: Readonly<Record<TravelPaceOption, string>> = {
   flexible: "flexible",
 };
 
+function extractVerifiedCulturalAndCulinaryNotes(
+  record: DestinationRecord
+): {
+  landscapeSummary: string;
+  culturalNotes: readonly string[];
+  culinaryNotes: readonly string[];
+} {
+  const { identity, character, highlights } = record;
+  const surroundingsList = character.surroundings
+    .map((s) => PROSE_SURROUNDINGS[s])
+    .join(", ");
+  const elevText =
+    identity.elevationMeters.value !== null
+      ? ` Seated around ${Math.round(identity.elevationMeters.value)} m elevation in ${identity.regionLabel}.`
+      : "";
+  const landscapeSummary = `${identity.name} pairs ${surroundingsList || "distinctive regional landscapes"} with a pace shaped by its geography.${elevText} ${character.crowdProfile.note}`;
+
+  const culturalKeywords =
+    /temple|shrine|palace|fort|monaster|old town|quarter|heritage|architecture|museum|art|gallery|bazaar|medina|gondola|medieval|cathedral|mosque|historic/i;
+  const culinaryKeywords =
+    /food|cuisine|spice|market|bazaar|street|tea|coffee|culinary|dining|wine|bakery|rice|noodle|seafood/i;
+
+  const culturalHighlights = highlights.filter((h) => culturalKeywords.test(h));
+  const culinaryHighlights = highlights.filter((h) => culinaryKeywords.test(h));
+
+  const culturalNotes =
+    culturalHighlights.length > 0
+      ? culturalHighlights
+      : character.motivations.includes("culture") ||
+          character.experiences.includes("architecture") ||
+          character.experiences.includes("art-museums")
+        ? [`Strong fit for architectural landmarks, heritage precincts, and museums in ${identity.regionLabel}.`]
+        : [`Character leans primarily toward landscape and local atmosphere rather than monumental architecture.`];
+
+  const culinaryNotes =
+    culinaryHighlights.length > 0
+      ? culinaryHighlights
+      : character.experiences.includes("local-food") || character.motivations.includes("food")
+        ? [`Regional cuisine and everyday markets form an integral part of travelling in ${identity.name}, tailored around your interests.`]
+        : [`Everyday dining sits alongside general local neighbourhood fare rather than curated culinary circuits in this summary record.`];
+
+  return { landscapeSummary, culturalNotes, culinaryNotes };
+}
 function findLabel<T extends string>(
   list: readonly { value: T; label: string }[],
   value: T
@@ -123,6 +169,8 @@ export function buildPersonalisedDestinationView(
 ): PersonalisedDestinationView {
   const { identity, character, climate, cost, environment, highlights } = record;
   const whatToDiscover = [...highlights];
+  const { landscapeSummary, culturalNotes, culinaryNotes } =
+    extractVerifiedCulturalAndCulinaryNotes(record);
 
   if (!profile) {
     return {
@@ -174,6 +222,9 @@ export function buildPersonalisedDestinationView(
       ],
       broughtTogetherSummary:
         "This dossier presents verified geographical, seasonal, and practical records without a personal trip brief.",
+      landscapeSummary,
+      culturalNotes,
+      culinaryNotes,
     };
   }
 
@@ -356,5 +407,8 @@ export function buildPersonalisedDestinationView(
     whatToDiscover,
     worthConsidering,
     broughtTogetherSummary,
+    landscapeSummary,
+    culturalNotes,
+    culinaryNotes,
   };
 }

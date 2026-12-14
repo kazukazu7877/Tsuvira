@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouteTransition } from "@/components/layout/AppShell";
 import { QuestionShell } from "@/components/discovery/QuestionShell";
-import { ReviewScreen } from "@/components/discovery/ReviewScreen";
+import {
+  ReviewScreen,
+  type ReviewSubmissionState,
+} from "@/components/discovery/ReviewScreen";
 import { BudgetStep } from "@/components/discovery/steps/BudgetStep";
 import { ExperiencesStep } from "@/components/discovery/steps/ExperiencesStep";
 import { NonNegotiablesStep } from "@/components/discovery/steps/NonNegotiablesStep";
@@ -28,19 +31,26 @@ import {
   validateQuestionStep,
 } from "@/lib/discovery/validation";
 import {
+  discoveryProfileToDraft,
   getDiscoverySessionSnapshot,
+  readDiscoveryDraft,
+  readPendingDiscoveryProfile,
   requestDestinationRecommendations,
+  saveDiscoveryDraft,
   savePendingDiscoveryProfile,
   subscribeDiscoverySession,
 } from "@/lib/recommendations/service";
 
 type DiscoveryViewMode = "question" | "review";
 
+const RECOMMENDATION_REQUEST_TIMEOUT_MS = 8000;
+
 /**
  * Stateful client orchestrator for `/discover`.
- * Operates inside the persistent `AppShell` header and preserves in-progress
- * answers across ordinary logo-to-home navigation while resetting cleanly when
- * "Start a new discovery" increments the session key.
+ * Preserves in-progress answers across logo-to-home navigation and
+ * "Adjust preferences" returns from `/recommendations`, resets cleanly on
+ * "Start a new discovery", and uses an abortable, timeout-guarded state
+ * machine so submissions can never block or trap the user.
  */
 export function DiscoveryExperience() {
   const sessionVersion = useSyncExternalStore(
@@ -61,19 +71,67 @@ function DiscoveryExperienceInner() {
   const [editingFromReview, setEditingFromReview] = useState<boolean>(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [submitState, setSubmitState] = useState<ReviewSubmissionState>("idle");
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const submitSeqRef = useRef<number>(0);
+
+  // Hydrate previously saved answers / "Adjust preferences" brief cleanly after mount
+  useEffect(() => {
+    let active = true;
+
+    async function hydrateSavedBrief() {
+      const savedDraft = readDiscoveryDraft();
+      const savedProfile = readPendingDiscoveryProfile();
+      const restored =
+        savedDraft ?? (savedProfile ? discoveryProfileToDraft(savedProfile) : null);
+
+      if (!active || !restored) return;
+      setDraft(restored);
+      setSubmitState("idle");
+      setSubmitError(null);
+
+      if (savedProfile && areAllRequiredQuestionsValid(restored)) {
+        setStepIndex(DISCOVERY_QUESTIONS.length - 1);
+        setViewMode("review");
+      } else {
+        setStepIndex(getFurthestAccessibleStepIndex(restored));
+      }
+    }
+
+    hydrateSavedBrief();
+
+    return () => {
+      active = false;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+    };
+  }, []);
 
   const activeQuestion = DISCOVERY_QUESTIONS[stepIndex];
   const furthestAccessibleStep = getFurthestAccessibleStepIndex(draft);
 
+  function cancelPendingSubmit() {
+    submitSeqRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setSubmitState("idle");
+  }
+
   function updateDraft(updater: (prev: DiscoveryDraft) => DiscoveryDraft) {
-    setDraft(updater);
+    setDraft((prev) => {
+      const next = updater(prev);
+      saveDiscoveryDraft(next);
+      return next;
+    });
     if (validationError) setValidationError(null);
     if (submitError) setSubmitError(null);
+    if (submitState !== "idle") cancelPendingSubmit();
   }
 
   function handleSelectStep(targetIndex: number) {
     if (!canNavigateToStep(targetIndex, draft)) return;
+    if (submitState === "updating") cancelPendingSubmit();
     setDirection(targetIndex < stepIndex ? "backward" : "forward");
     setValidationError(null);
     setViewMode("question");
@@ -81,6 +139,7 @@ function DiscoveryExperienceInner() {
   }
 
   function handleBack() {
+    if (submitState === "updating") cancelPendingSubmit();
     setValidationError(null);
     if (stepIndex === 0) {
       navigate("/");
@@ -99,6 +158,7 @@ function DiscoveryExperienceInner() {
 
     setValidationError(null);
     setDirection("forward");
+    saveDiscoveryDraft(draft);
 
     if (stepIndex < DISCOVERY_QUESTIONS.length - 1) {
       setStepIndex((prev) => prev + 1);
@@ -129,10 +189,12 @@ function DiscoveryExperienceInner() {
     setValidationError(null);
     setDirection("forward");
     setEditingFromReview(false);
+    saveDiscoveryDraft(draft);
     setViewMode("review");
   }
 
   function handleEditFromReview(targetIndex: number) {
+    if (submitState === "updating") cancelPendingSubmit();
     setValidationError(null);
     setSubmitError(null);
     setDirection("backward");
@@ -161,22 +223,55 @@ function DiscoveryExperienceInner() {
         setSubmitError(
           "Please verify that all required questions are completed."
         );
+        setSubmitState("error");
       }
       return;
     }
 
-    setIsSubmitting(true);
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const seq = ++submitSeqRef.current;
+
+    setSubmitState("updating");
     setSubmitError(null);
 
+    let timeoutId: number | undefined;
     try {
-      const response = await requestDestinationRecommendations(outcome.profile);
+      const response = await Promise.race([
+        requestDestinationRecommendations(outcome.profile, {
+          signal: controller.signal,
+        }),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(() => {
+            controller.abort(new DOMException("Timed out", "TimeoutError"));
+            reject(new DOMException("Request timed out", "TimeoutError"));
+          }, RECOMMENDATION_REQUEST_TIMEOUT_MS);
+        }),
+      ]);
+
+      if (controller.signal.aborted || seq !== submitSeqRef.current) return;
+
+      saveDiscoveryDraft(draft);
       savePendingDiscoveryProfile(response.profile);
+      setSubmitState("idle");
       navigate("/recommendations");
-    } catch {
+    } catch (err) {
+      if (seq !== submitSeqRef.current) return;
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setSubmitState("idle");
+        return;
+      }
+
       setSubmitError(
-        "Unable to continue right now. Please try again in a moment."
+        "Unable to update destinations right now. Your answers remain intact—retry or continue editing."
       );
-      setIsSubmitting(false);
+      setSubmitState("error");
+    } finally {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
   }
 
@@ -294,39 +389,45 @@ function DiscoveryExperienceInner() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[74rem] flex-1 flex-col justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
-      {viewMode === "review" ? (
-        <ReviewScreen
-          draft={draft}
-          isSubmitting={isSubmitting}
-          submitError={submitError}
-          onEditQuestion={handleEditFromReview}
-          onBackToLastQuestion={() => {
-            setDirection("backward");
-            setEditingFromReview(false);
-            setStepIndex(DISCOVERY_QUESTIONS.length - 1);
-            setViewMode("question");
-          }}
-          onSubmit={handleSubmitProfile}
-        />
-      ) : (
-        <QuestionShell
-          question={activeQuestion}
-          stepIndex={stepIndex}
-          furthestAccessibleStep={furthestAccessibleStep}
-          direction={direction}
-          validationError={validationError}
-          editingFromReview={
-            editingFromReview && areAllRequiredQuestionsValid(draft)
-          }
-          onSelectStep={handleSelectStep}
-          onBack={handleBack}
-          onContinue={handleContinue}
-          onReturnToReview={handleReturnToReview}
-        >
-          {renderActiveQuestionControls()}
-        </QuestionShell>
-      )}
+    <main className="w-full flex-1 bg-pale-blue">
+      <div className="mx-auto flex min-h-full w-full max-w-[74rem] flex-col justify-center px-5 py-8 sm:px-8 sm:py-12 lg:px-12">
+        {viewMode === "review" ? (
+          <ReviewScreen
+            draft={draft}
+            submitState={submitState}
+            submitError={submitError}
+            onEditQuestion={handleEditFromReview}
+            onBackToLastQuestion={() => {
+              if (submitState === "updating") cancelPendingSubmit();
+              setDirection("backward");
+              setEditingFromReview(false);
+              setStepIndex(DISCOVERY_QUESTIONS.length - 1);
+              setViewMode("question");
+            }}
+            onSubmit={handleSubmitProfile}
+            onCancelSubmit={cancelPendingSubmit}
+          />
+        ) : (
+          <QuestionShell
+            question={activeQuestion}
+            stepIndex={stepIndex}
+            furthestAccessibleStep={furthestAccessibleStep}
+            direction={direction}
+            validationError={validationError}
+            selectedSurroundings={draft.surroundings}
+            selectedMotivation={draft.motivation}
+            editingFromReview={
+              editingFromReview && areAllRequiredQuestionsValid(draft)
+            }
+            onSelectStep={handleSelectStep}
+            onBack={handleBack}
+            onContinue={handleContinue}
+            onReturnToReview={handleReturnToReview}
+          >
+            {renderActiveQuestionControls()}
+          </QuestionShell>
+        )}
+      </div>
     </main>
   );
 }

@@ -4,7 +4,7 @@ import {
 } from "@/lib/destinations/catalogue";
 import type { VerifiedDestinationCatalogue } from "@/lib/destinations/types";
 import { resolveOriginLocation } from "@/lib/discovery/origin-resolver";
-import type { DiscoveryProfile } from "@/lib/discovery/types";
+import type { DiscoveryDraft, DiscoveryProfile } from "@/lib/discovery/types";
 import {
   DEFAULT_MATCHING_WEIGHTS,
   DEFAULT_TOP_RECOMMENDATION_LIMIT,
@@ -31,6 +31,7 @@ import type {
 } from "@/lib/recommendations/types";
 
 export const PENDING_PROFILE_STORAGE_KEY = "tsuvira:discovery-profile:v1";
+export const PENDING_DRAFT_STORAGE_KEY = "tsuvira:discovery-draft:v1";
 
 export interface RecommendationEngineOptions {
   readonly catalogue?: VerifiedDestinationCatalogue;
@@ -38,6 +39,7 @@ export interface RecommendationEngineOptions {
   readonly routeFeasibilityProvider?: RouteFeasibilityProvider;
   readonly weights?: MatchingWeights;
   readonly topLimit?: number;
+  readonly signal?: AbortSignal;
 }
 
 const RELAXATION_LABELS: Readonly<Record<ExclusionReasonCode, string>> = {
@@ -67,6 +69,10 @@ export async function requestDestinationRecommendations(
   profile: DiscoveryProfile,
   options?: RecommendationEngineOptions
 ): Promise<RecommendationServiceResponse> {
+  if (options?.signal?.aborted) {
+    throw new DOMException("Preference update was cancelled.", "AbortError");
+  }
+
   const topLimit = options?.topLimit ?? DEFAULT_TOP_RECOMMENDATION_LIMIT;
   const catalogue = getVerifiedDestinationCatalogue(options?.catalogue);
   const travelCostProvider =
@@ -272,6 +278,77 @@ export function clearPendingDiscoveryProfile(): void {
   }
 }
 
+export function discoveryProfileToDraft(profile: DiscoveryProfile): DiscoveryDraft {
+  return {
+    departureLocation: profile.departureLocation,
+    travelWindow: {
+      months: [...profile.travelWindow.months],
+      flexible: profile.travelWindow.flexible,
+    },
+    duration: profile.duration,
+    budget: {
+      amount: profile.budget.amount,
+      currency: profile.budget.currency,
+      flexible: profile.budget.flexible,
+    },
+    companions: profile.companions,
+    motivation: profile.motivation,
+    surroundings: [...profile.surroundings],
+    experiences: [...profile.experiences],
+    travelPace: profile.travelPace,
+    nonNegotiables: {
+      destinationScope: profile.nonNegotiables.destinationScope,
+      climate: [...profile.nonNegotiables.climate],
+      environment: [...profile.nonNegotiables.environment],
+    },
+  };
+}
+
+export function saveDiscoveryDraft(draft: DiscoveryDraft): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.sessionStorage.setItem(
+      PENDING_DRAFT_STORAGE_KEY,
+      JSON.stringify(draft)
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readDiscoveryDraft(): DiscoveryDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(PENDING_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<DiscoveryDraft>;
+    if (
+      !parsed ||
+      typeof parsed.departureLocation !== "string" ||
+      !parsed.travelWindow ||
+      !parsed.budget ||
+      !Array.isArray(parsed.surroundings) ||
+      !Array.isArray(parsed.experiences) ||
+      !parsed.nonNegotiables
+    ) {
+      return null;
+    }
+    return parsed as DiscoveryDraft;
+  } catch {
+    return null;
+  }
+}
+
+export function clearDiscoveryDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(PENDING_DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage restriction errors
+  }
+}
+
 let discoverySessionVersion = 0;
 const discoverySessionListeners = new Set<() => void>();
 
@@ -280,6 +357,7 @@ const discoverySessionListeners = new Set<() => void>();
  * "Start a new discovery" while React <Activity> preserves route mounts.
  */
 export function triggerDiscoveryReset(): void {
+  clearDiscoveryDraft();
   discoverySessionVersion += 1;
   for (const listener of discoverySessionListeners) {
     listener();

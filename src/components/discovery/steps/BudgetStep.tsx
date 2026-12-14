@@ -141,27 +141,34 @@ export function BudgetStep({ value, onChange, onSubmitStep }: BudgetStepProps) {
         aria-pressed={value.flexible}
         onClick={toggleFlexible}
         className={cn(
-          "flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
+          "group flex min-h-13 w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-[background-color,border-color,color,transform] duration-160 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pale-blue active:scale-[0.992]",
           value.flexible
-            ? "border-primary bg-selection-bg text-foreground"
-            : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
+            ? "border-marine bg-marine text-[#FAFAF7]"
+            : "border-border-strong bg-card text-marine hover:border-marine hover:bg-midnight hover:text-[#FAFAF7]"
         )}
       >
         <span>
           <span className="block text-sm font-medium sm:text-[15px]">
             Flexible / not decided
           </span>
-          <span className="block text-xs text-foreground-secondary">
+          <span
+            className={cn(
+              "block text-xs transition-colors duration-160",
+              value.flexible
+                ? "text-[#DCE6EB]"
+                : "text-foreground-secondary group-hover:text-[#DCE6EB]"
+            )}
+          >
             Prefer to keep the overall budget open for now.
           </span>
         </span>
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
+            "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-160",
             value.flexible
-              ? "scale-100 border-primary bg-primary text-primary-foreground"
-              : "scale-95 border-border-strong/70 text-transparent"
+              ? "border-sand bg-sand text-marine"
+              : "border-border-strong text-transparent group-hover:border-[#FAFAF7]/55"
           )}
         >
           <Check className="size-3 stroke-[2.5]" />

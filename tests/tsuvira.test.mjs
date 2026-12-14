@@ -683,10 +683,10 @@ test("13. weighted priority ordering, deterministic slug tie-breaking, <5 and 0 
 
 // --- F. Horizon Archetypes, Personalised Dossiers & Local Asset Integrity ---
 
-test("14. hero photograph and all verified destination images exist locally with open license metadata", () => {
-  const heroPath = path.join(workspaceRoot, "public", "images", "tsuvira-home-hero.webp");
-  assert.equal(fs.existsSync(heroPath), true, "tsuvira-home-hero.webp must exist in public/images/");
-  assert.ok(fs.statSync(heroPath).size > 10_000);
+test("14. self-hosted Earth map and all verified destination images exist locally with open license metadata", () => {
+  const earthPath = path.join(workspaceRoot, "public", "images", "earth-blue-marble.jpg");
+  assert.equal(fs.existsSync(earthPath), true, "earth-blue-marble.jpg must exist in public/images/");
+  assert.ok(fs.statSync(earthPath).size > 100_000);
 
   for (const dest of destCatalogue.getAllVerifiedDestinations()) {
     const asset = destImages.getDestinationImageAsset(dest.identity.slug);
@@ -739,4 +739,60 @@ test("16. destination exploration sections A–I personalise cleanly to Discover
   assert.ok(personalised.matchingExperiences.some((e) => e.id === "hiking"));
   assert.ok(personalised.worthConsidering.some((n) => n.includes("3,500")));
   assert.match(personalised.budgetAndPractical.transportDisclosure, /not integrated or priced/i);
+});
+
+test("17. Adjust Preferences preserves draft faithfully and AbortSignal cleanly aborts pending recommendation updates", async () => {
+  const original = makeProfile({
+    departureLocation: "Mumbai, India",
+    travelWindow: { months: ["November"], flexible: false },
+    duration: "7-10-days",
+    budget: { amount: 2500, currency: "USD", flexible: false, scope: "per-person-total-excluding-shopping" },
+    companions: "partner",
+    motivation: "nature",
+    surroundings: ["mountains", "forests-lakes"],
+    experiences: ["hiking", "scenic-drives"],
+    travelPace: "balanced",
+    nonNegotiables: {
+      destinationScope: "international-only",
+      climate: ["cool-mild"],
+      environment: ["quieter-fewer-crowds"],
+    },
+  });
+
+  const roundtrippedDraft = recService.discoveryProfileToDraft(original);
+  assert.equal(roundtrippedDraft.departureLocation, original.departureLocation);
+  assert.deepEqual(roundtrippedDraft.travelWindow.months, ["November"]);
+  assert.equal(roundtrippedDraft.budget.amount, 2500);
+  assert.equal(roundtrippedDraft.nonNegotiables.destinationScope, "international-only");
+
+  const abortedController = new AbortController();
+  abortedController.abort();
+  await assert.rejects(
+    () => recService.requestDestinationRecommendations(original, { signal: abortedController.signal }),
+    (err) => err instanceof DOMException && err.name === "AbortError"
+  );
+});
+
+test("18. recommendation engine handles failing providers gracefully without hanging and recovers on retry", async () => {
+  const sample = makeProfile({
+    departureLocation: "Mumbai, India",
+    budget: { amount: 2500, currency: "USD", flexible: false, scope: "per-person-total-excluding-shopping" },
+  });
+
+  const failingCostProvider = {
+    name: "failing-test-provider",
+    estimateReturnTransport() {
+      throw new Error("Simulated transport lookup failure");
+    },
+  };
+
+  await assert.rejects(
+    () => recService.requestDestinationRecommendations(sample, { travelCostProvider: failingCostProvider }),
+    /Simulated transport lookup failure/
+  );
+
+  // Subsequent retry succeeds cleanly without poisoned state
+  const recovered = await recService.requestDestinationRecommendations(sample);
+  assert.equal(recovered.status, "matched");
+  assert.ok(recovered.destinations.length >= 1);
 });

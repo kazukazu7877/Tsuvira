@@ -370,7 +370,7 @@ export function HorizonHeroScene({
   return (
     <div
       ref={containerRef}
-      className="relative min-h-[24rem] w-full overflow-hidden rounded-xl border border-border/80 bg-[#252C32] sm:min-h-[29rem] lg:min-h-[33rem]"
+      className="relative min-h-[24rem] w-full overflow-hidden rounded-xl border border-border/80 bg-[#1B3040] sm:min-h-[29rem] lg:min-h-[33rem]"
     >
       {/* Verified local photograph acts purely as immediate zero-WebGL / SSR fallback */}
       {imageAsset && (
@@ -378,7 +378,7 @@ export function HorizonHeroScene({
           src={imageAsset.localPath}
           alt={imageAsset.alt}
           fill
-          priority
+          loading="eager"
           sizes="(min-width: 1280px) 1088px, 94vw"
           className={`object-cover object-center transition-opacity duration-500 ${
             webglReady ? "opacity-0" : "opacity-80"
@@ -398,21 +398,21 @@ export function HorizonHeroScene({
       {/* Restrained directional scrim ensuring crisp editorial contrast on text overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#192026]/82 via-[#192026]/22 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#13222E]/84 via-[#1B3040]/26 to-transparent"
       />
 
       <div className="relative z-10 flex min-h-[24rem] flex-col justify-end p-6 sm:min-h-[29rem] sm:p-10 lg:min-h-[33rem] lg:p-12">
         <div className="max-w-2xl space-y-2.5 sm:space-y-3">
-          <p className="text-[12px] font-medium tracking-[0.1em] text-[#DFD2B8]">
+          <p className="text-[12px] font-medium tracking-[0.1em] text-[#DDD0B6]">
             {regionLabel} · {theme.archetypeLabel}
           </p>
           <h1
             id="destination-detail-heading"
-            className="font-display text-[clamp(2.15rem,4.4vw,3.4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#F8F7F3]"
+            className="font-display text-[clamp(2.15rem,4.4vw,3.4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#FAFAF7]"
           >
             {destinationName}
           </h1>
-          <p className="max-w-[46ch] text-[14.5px] leading-[1.62] text-[#F2F1EC]/92 sm:text-[15.5px]">
+          <p className="max-w-[46ch] text-[14.5px] leading-[1.62] text-[#FAFAF7]/92 sm:text-[15.5px]">
             {editorialSummary}
           </p>
         </div>

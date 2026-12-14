@@ -34,10 +34,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --color-slate: var(--mountain-slate);
-  --color-mist: var(--mountain-mist);
-  --color-sunlit: var(--sunlit);
-  --color-aged-highlight: var(--sunlit);
+  --color-marine: var(--marine-ink);
+  --color-midnight: var(--midnight-blue);
+  --color-atlantic: var(--atlantic-blue);
+  --color-slate: var(--slate-ink);
+  --color-mist: var(--glacier-mist);
+  --color-pale-blue: var(--pale-blue);
+  --color-sand: var(--sand-accent);
+  --color-sunlit: var(--sand-accent);
   --color-selection-bg: var(--selection-bg);
   --color-disabled-bg: var(--disabled-bg);
   --color-disabled-fg: var(--disabled-fg);
@@ -49,41 +53,45 @@
 }
 
 :root {
-  /* Mountain Slate — calm morning mist, limestone neutral, slate blue, sparing sunlit gold */
-  --background: #f2f1ec;
-  --background-secondary: #e7e9e7;
-  --foreground: #252c32;
-  --foreground-secondary: #515a61;
-  --card: #f8f7f3;
-  --card-foreground: #252c32;
-  --popover: #f8f7f3;
-  --popover-foreground: #252c32;
+  /* Marine Blue, Glacier Mist, Warm Paper & Natural Sand */
+  --background: #f5f3ed;
+  --background-secondary: #edf2f4;
+  --foreground: #1b3040;
+  --foreground-secondary: #27343d;
+  --card: #fafaf7;
+  --card-foreground: #1b3040;
+  --popover: #fafaf7;
+  --popover-foreground: #1b3040;
 
-  --mountain-slate: #607991;
-  --mountain-mist: #a3afb3;
-  --sunlit: #c5ae82;
+  --marine-ink: #1b3040;
+  --midnight-blue: #243c4d;
+  --atlantic-blue: #45677e;
+  --slate-ink: #45677e;
+  --glacier-mist: #dce6eb;
+  --pale-blue: #edf2f4;
+  --sand-accent: #b7a889;
 
-  --primary: #51697f;
-  --primary-hover: #3f5468;
-  --primary-foreground: #f8f7f3;
-  --secondary: #e7e9e7;
-  --secondary-foreground: #252c32;
+  --primary: #1b3040;
+  --primary-hover: #243c4d;
+  --primary-foreground: #fafaf7;
+  --secondary: #edf2f4;
+  --secondary-foreground: #1b3040;
 
-  --muted: #e7e9e7;
-  --muted-foreground: #626c74;
-  --accent: #607991;
-  --accent-hover: #4a6278;
-  --accent-foreground: #f8f7f3;
+  --muted: #edf2f4;
+  --muted-foreground: #546978;
+  --accent: #45677e;
+  --accent-hover: #243c4d;
+  --accent-foreground: #fafaf7;
 
-  --destructive: #9f4d44;
-  --border: #d7dad8;
-  --border-strong: #bfc5c4;
-  --input: #c6cccb;
-  --ring: #607991;
+  --destructive: #9b4138;
+  --border: #dce6eb;
+  --border-strong: #b9c9d2;
+  --input: #b9c9d2;
+  --ring: #45677e;
 
-  --selection-bg: #e7ecef;
-  --disabled-bg: #e5e7e4;
-  --disabled-fg: #959d9f;
+  --selection-bg: #1b3040;
+  --disabled-bg: #e4e9ec;
+  --disabled-fg: #8c9aa3;
   --radius: 0.5rem;
 }
 

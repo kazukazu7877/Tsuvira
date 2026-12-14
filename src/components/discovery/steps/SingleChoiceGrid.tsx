@@ -73,18 +73,20 @@ export function SingleChoiceGrid<TValue extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "group flex min-h-12 w-full items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-left transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.992]",
+              "group flex min-h-12 w-full items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-left transition-[background-color,border-color,color,transform] duration-160 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pale-blue active:scale-[0.994]",
               selected
-                ? "border-slate bg-selection-bg text-foreground"
-                : "border-border bg-card/80 text-foreground hover:border-border-strong hover:bg-card"
+                ? "border-marine bg-marine text-[#FAFAF7]"
+                : "border-border-strong bg-card text-marine hover:border-marine hover:bg-midnight hover:text-[#FAFAF7]"
             )}
           >
             <span className="flex items-baseline gap-3">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "w-5 shrink-0 text-xs font-medium tabular-nums transition-colors duration-180",
-                  selected ? "text-primary" : "text-slate/75"
+                  "w-5 shrink-0 text-xs font-medium tabular-nums transition-colors duration-160",
+                  selected
+                    ? "text-sand"
+                    : "text-atlantic group-hover:text-mist"
                 )}
               >
                 {formattedIdx}
@@ -97,10 +99,10 @@ export function SingleChoiceGrid<TValue extends string>({
             <span
               aria-hidden="true"
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
+                "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-160",
                 selected
-                  ? "scale-100 border-primary bg-primary text-primary-foreground"
-                  : "scale-95 border-border-strong/70 bg-transparent text-transparent group-hover:border-primary/45"
+                  ? "border-sand bg-sand text-marine"
+                  : "border-border-strong bg-transparent text-transparent group-hover:border-[#FAFAF7]/55"
               )}
             >
               <Check className="size-3 stroke-[2.5]" />

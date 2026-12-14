@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Compass } from "lucide-react";
+import { ArrowLeft, ArrowRight, Compass, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { TransitionLink } from "@/components/layout/TransitionLink";
 import { EditorialReveal } from "@/components/motion/MotionPrimitives";
 import { AskTsuviraPanel } from "@/components/recommendations/AskTsuviraPanel";
@@ -14,8 +14,10 @@ import type { DiscoveryProfile } from "@/lib/discovery/types";
 import { formatQuestionAnswerSummary } from "@/lib/discovery/validation";
 import {
   clearPendingDiscoveryProfile,
+  discoveryProfileToDraft,
   readPendingDiscoveryProfile,
   requestDestinationRecommendations,
+  saveDiscoveryDraft,
   savePendingDiscoveryProfile,
   triggerDiscoveryReset,
 } from "@/lib/recommendations/service";
@@ -47,6 +49,19 @@ export function RecommendationShell() {
   >({});
   const [originalProfile, setOriginalProfile] =
     useState<DiscoveryProfile | null>(null);
+  const [updateState, setUpdateState] = useState<"idle" | "updating" | "error">("idle");
+  const [updateError, setUpdateError] = useState<string | null>(null);
+  const [pendingRetryProfile, setPendingRetryProfile] =
+    useState<{ profile: DiscoveryProfile; preserveOriginal: boolean } | null>(null);
+
+  const updateAbortRef = useRef<AbortController | null>(null);
+  const updateSeqRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      updateAbortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -88,19 +103,68 @@ export function RecommendationShell() {
     };
   }, []);
 
+  function handleCancelUpdate() {
+    updateSeqRef.current += 1;
+    updateAbortRef.current?.abort();
+    updateAbortRef.current = null;
+    setUpdateState("idle");
+    setUpdateError(null);
+  }
+
   async function applyUpdatedProfile(
     nextProfile: DiscoveryProfile,
     preserveOriginal: boolean
   ) {
-    if (preserveOriginal && !originalProfile && response) {
-      setOriginalProfile(response.profile);
-    }
-    savePendingDiscoveryProfile(nextProfile);
-    setAiExplanations({});
-    const nextResult = await requestDestinationRecommendations(nextProfile);
-    setResponse(nextResult);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    updateAbortRef.current?.abort();
+    const controller = new AbortController();
+    updateAbortRef.current = controller;
+    const seq = ++updateSeqRef.current;
+
+    setPendingRetryProfile({ profile: nextProfile, preserveOriginal });
+    setUpdateState("updating");
+    setUpdateError(null);
+
+    let timeoutId: number | undefined;
+    try {
+      const nextResult = await Promise.race([
+        requestDestinationRecommendations(nextProfile, { signal: controller.signal }),
+        new Promise<never>((_, reject) => {
+          timeoutId = window.setTimeout(() => {
+            controller.abort(new DOMException("Timed out", "TimeoutError"));
+            reject(new DOMException("Request timed out", "TimeoutError"));
+          }, 8000);
+        }),
+      ]);
+
+      if (controller.signal.aborted || seq !== updateSeqRef.current) return;
+
+      if (preserveOriginal && !originalProfile && response) {
+        setOriginalProfile(response.profile);
+      }
+      savePendingDiscoveryProfile(nextProfile);
+      saveDiscoveryDraft(discoveryProfileToDraft(nextProfile));
+      setAiExplanations({});
+      setResponse(nextResult);
+      setUpdateState("idle");
+      setPendingRetryProfile(null);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (err) {
+      if (seq !== updateSeqRef.current) return;
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setUpdateState("idle");
+        return;
+      }
+      setUpdateState("error");
+      setUpdateError(
+        "Unable to refresh your shortlist right now. Your current results are still shown below."
+      );
+    } finally {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (updateAbortRef.current === controller) {
+        updateAbortRef.current = null;
+      }
     }
   }
 
@@ -145,7 +209,7 @@ export function RecommendationShell() {
                 )}
               >
                 <Compass className="size-4" />
-                <span>Start discovery</span>
+                <span>Start discovering</span>
               </TransitionLink>
             </div>
           </section>
@@ -169,24 +233,92 @@ export function RecommendationShell() {
           aria-labelledby="recommendation-ready-heading"
           className="border-b border-border pb-8"
         >
-          <p className="text-[12px] font-medium tracking-[0.06em] text-slate">
-            Departing from {response.profile.departureLocation}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[12.5px] font-medium tracking-[0.04em] text-slate">
+              Departing from {response.profile.departureLocation}
+            </p>
+            <TransitionLink
+              href="/discover"
+              onNavigateClick={() => {
+                handleCancelUpdate();
+                saveDiscoveryDraft(discoveryProfileToDraft(response.profile));
+              }}
+              className="inline-flex min-h-9 items-center gap-1.5 text-[13.5px] font-medium text-primary underline decoration-border-strong underline-offset-4 transition-colors hover:text-primary-hover hover:decoration-primary"
+            >
+              <SlidersHorizontal className="size-3.5" />
+              <span>Adjust preferences</span>
+            </TransitionLink>
+          </div>
           <h1
             id="recommendation-ready-heading"
             className="mt-2 font-display text-[clamp(1.9rem,3.4vw,2.8rem)] font-normal leading-[1.1] tracking-[-0.015em] text-foreground"
           >
             {hasMatches
-              ? "A few places worth getting to know."
+              ? "Places worth getting to know."
               : response.status === "origin-unresolved"
                 ? "Confirm your departure country"
                 : "No exact matches under every condition"}
           </h1>
           <p className="mt-3 max-w-[56ch] text-[15px] leading-relaxed text-foreground-secondary sm:text-[16px]">
             {hasMatches
-              ? "Based on the journey you described, here are the destinations worth exploring first."
+              ? "Here are the destinations that best reflect the journey you described."
               : response.message}
           </p>
+
+          {updateState === "updating" && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-primary bg-card/85 px-4 py-3 text-sm text-foreground"
+            >
+              <span>Refining your shortlist…</span>
+              <button
+                type="button"
+                onClick={handleCancelUpdate}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1 text-xs font-medium text-foreground hover:bg-background-secondary"
+              >
+                <X className="size-3.5" />
+                <span>Cancel</span>
+              </button>
+            </div>
+          )}
+
+          {updateState === "error" && updateError && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="mt-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-destructive bg-card/85 px-4 py-3 text-sm text-destructive"
+            >
+              <span>{updateError}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                {pendingRetryProfile && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      applyUpdatedProfile(
+                        pendingRetryProfile.profile,
+                        pendingRetryProfile.preserveOriginal
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive hover:bg-destructive/10"
+                  >
+                    <RotateCcw className="size-3.5" />
+                    <span>Retry</span>
+                  </button>
+                )}
+                <TransitionLink
+                  href="/discover"
+                  onNavigateClick={() => {
+                    handleCancelUpdate();
+                    saveDiscoveryDraft(discoveryProfileToDraft(response.profile));
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full border border-border-strong px-3 py-1 text-xs font-medium text-foreground hover:bg-background-secondary"
+                >
+                  <span>Edit preferences</span>
+                </TransitionLink>
+              </div>
+            </div>
+          )}
         </section>
       </EditorialReveal>
 
@@ -438,6 +570,10 @@ export function RecommendationShell() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <TransitionLink
                 href="/discover"
+                onNavigateClick={() => {
+                  handleCancelUpdate();
+                  saveDiscoveryDraft(discoveryProfileToDraft(response.profile));
+                }}
                 className={cn(
                   buttonVariants({ variant: "default" }),
                   "h-10.5 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-160 hover:bg-primary-hover active:scale-[0.985]"
@@ -524,16 +660,29 @@ export function RecommendationShell() {
           >
             Your travel brief
           </h2>
-          <TransitionLink
-            href="/discover"
-            onNavigateClick={() => {
-              clearPendingDiscoveryProfile();
-              triggerDiscoveryReset();
-            }}
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
-          >
-            <span>Start a new discovery</span>
-          </TransitionLink>
+          <div className="flex flex-wrap items-center gap-4">
+            <TransitionLink
+              href="/discover"
+              onNavigateClick={() => {
+                handleCancelUpdate();
+                saveDiscoveryDraft(discoveryProfileToDraft(response.profile));
+              }}
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-primary underline underline-offset-4 hover:text-primary-hover"
+            >
+              <span>Adjust preferences</span>
+            </TransitionLink>
+            <TransitionLink
+              href="/discover"
+              onNavigateClick={() => {
+                handleCancelUpdate();
+                clearPendingDiscoveryProfile();
+                triggerDiscoveryReset();
+              }}
+              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-foreground-secondary underline underline-offset-4 hover:text-foreground"
+            >
+              <span>Start a new discovery</span>
+            </TransitionLink>
+          </div>
         </div>
 
         <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-t border-border/80 pt-5 sm:grid-cols-2">

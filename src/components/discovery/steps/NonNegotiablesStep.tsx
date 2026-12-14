@@ -64,10 +64,10 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-[background-color,border-color,color,transform] duration-160 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pale-blue active:scale-[0.99]",
                   selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
+                    ? "border-marine bg-marine text-[#FAFAF7]"
+                    : "border-border-strong bg-card text-marine hover:border-marine hover:bg-midnight hover:text-[#FAFAF7]"
                 )}
               >
                 <span>{option.label}</span>
@@ -117,10 +117,10 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2 text-left text-[13.5px] font-medium transition-[background-color,border-color,color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2 text-left text-[13.5px] font-medium transition-[background-color,border-color,color,transform] duration-160 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pale-blue active:scale-[0.99]",
                   selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
+                    ? "border-marine bg-marine text-[#FAFAF7]"
+                    : "border-border-strong bg-card text-marine hover:border-marine hover:bg-midnight hover:text-[#FAFAF7]"
                 )}
               >
                 <span>{option.label}</span>
@@ -170,20 +170,20 @@ export function NonNegotiablesStep({
                   })
                 }
                 className={cn(
-                  "flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-[13.5px] font-medium leading-snug transition-[background-color,border-color,transform] duration-180 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]",
+                  "group flex min-h-11 items-center justify-between gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-[13.5px] font-medium leading-snug transition-[background-color,border-color,color,transform] duration-160 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-pale-blue active:scale-[0.99]",
                   selected
-                    ? "border-primary bg-selection-bg text-foreground"
-                    : "border-border bg-card/85 text-foreground hover:border-border-strong hover:bg-card"
+                    ? "border-marine bg-marine text-[#FAFAF7]"
+                    : "border-border-strong bg-card text-marine hover:border-marine hover:bg-midnight hover:text-[#FAFAF7]"
                 )}
               >
                 <span>{option.label}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-all duration-180",
+                    "flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-160",
                     selected
-                      ? "scale-100 border-primary bg-primary text-primary-foreground"
-                      : "scale-95 border-border-strong/70 text-transparent"
+                      ? "border-sand bg-sand text-marine"
+                      : "border-border-strong text-transparent group-hover:border-[#FAFAF7]/55"
                   )}
                 >
                   <Check className="size-2.5 stroke-[2.5]" />

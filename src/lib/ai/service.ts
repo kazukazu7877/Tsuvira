@@ -131,6 +131,7 @@ export async function explainShortlistWithAi(
 
   const systemInstruction = [
     "You are Tsuvira's calm, accurate editorial travel writer.",
+    "Tsuvira recommends WHERE someone should travel; never write day-by-day itineraries, hourly schedules, or booking instructions.",
     "Write short, specific personalised explanations strictly grounded in the provided destination JSON and minimised user preferences.",
     "Never invent destinations, prices, return airfares, live weather forecasts, visa rules, booking availability, or missing attributes.",
     "Keep unknown fields framed honestly or omit claims about them. Do not invent percentages or numerical scores.",
@@ -245,7 +246,8 @@ export async function askTsuviraWithAi(
   );
 
   const systemInstruction = [
-    "You are Ask Tsuvira, a calm, knowledgeable travel companion helping compare a traveller's shortlisted destinations.",
+    "You are Ask Tsuvira, a calm, knowledgeable destination-discovery companion helping compare a traveller's shortlisted destinations.",
+    "Tsuvira recommends WHERE to travel and never generates day-by-day itineraries, trip schedules, or booking steps.",
     "Answer ONLY using the supplied preferences and verified destination data.",
     "Do not invent places, flight schedules, live ticket fares, live weather, visa requirements, accessibility details, or booking availability.",
     "If asked about live prices, flight schedules, real-time weather, visas, or booking availability, clearly state that this live information is not available through Tsuvira.",

@@ -136,6 +136,7 @@ export function DestinationJourneyView({
                   src={imageAsset.localPath}
                   alt={imageAsset.alt}
                   fill
+                  loading="eager"
                   sizes="(min-width: 1024px) 520px, 94vw"
                   className="object-cover"
                 />
@@ -164,7 +165,17 @@ export function DestinationJourneyView({
           </div>
         </section>
 
-        {/* C. The experiences that brought you here */}
+        {/* C. Landscape, surroundings & destination character */}
+        <section className="space-y-2.5 border-t border-border pt-7">
+          <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-normal text-foreground">
+            Landscape and destination character
+          </h2>
+          <p className="text-[15px] leading-relaxed text-foreground-secondary">
+            {view.landscapeSummary}
+          </p>
+        </section>
+
+        {/* D. The experiences that brought you here */}
         {view.matchingExperiences.length > 0 && (
           <section className="space-y-3 border-t border-border pt-7">
             <h2 className="font-display text-[clamp(1.4rem,2.2vw,1.8rem)] font-normal text-foreground">
@@ -174,7 +185,7 @@ export function DestinationJourneyView({
               {view.matchingExperiences.map((exp) => (
                 <li
                   key={exp.id}
-                  className="border-l-2 border-slate/45 pl-4 text-[14.5px] leading-relaxed"
+                  className="border-l-2 border-atlantic/55 pl-4 text-[14.5px] leading-relaxed"
                 >
                   <div className="font-medium text-foreground">{exp.label}</div>
                   {exp.relatedHighlight && (
@@ -187,6 +198,31 @@ export function DestinationJourneyView({
             </ul>
           </section>
         )}
+
+        {/* E & F. Culture, architecture, and local food culture */}
+        <section className="grid grid-cols-1 gap-8 border-t border-border pt-7 sm:grid-cols-2">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-[clamp(1.35rem,2vw,1.65rem)] font-normal text-foreground">
+              Culture &amp; heritage
+            </h2>
+            <ul className="space-y-1.5 text-[14.5px] leading-relaxed text-foreground-secondary">
+              {view.culturalNotes.map((note, idx) => (
+                <li key={idx}>— {note}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <h2 className="font-display text-[clamp(1.35rem,2vw,1.65rem)] font-normal text-foreground">
+              Local cuisine &amp; markets
+            </h2>
+            <ul className="space-y-1.5 text-[14.5px] leading-relaxed text-foreground-secondary">
+              {view.culinaryNotes.map((note, idx) => (
+                <li key={idx}>— {note}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         {/* D. When to visit */}
         <section className="space-y-4 border-t border-border pt-7">

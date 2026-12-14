@@ -357,3 +357,30 @@ test("8. request schema limits and zero-secrets client-bundle isolation pass", (
     assert.equal(src.includes("getGeminiServerConfig"), false, `${file} accesses server config`);
   }
 });
+
+test("9. Ask Tsuvira blocks day-by-day itinerary schedules in AI output", async () => {
+  const itineraryProvider = {
+    model: aiConfig.DEFAULT_GEMINI_MODEL,
+    async generateJson() {
+      return {
+        ok: true,
+        model: aiConfig.DEFAULT_GEMINI_MODEL,
+        data: {
+          answer: "Day 1: Arrive and walk Queenstown Gardens. Day 2: Take a boat cruise and drive Glenorchy.",
+          referencedDestinationIds: ["queenstown"],
+        },
+      };
+    },
+  };
+
+  const result = await aiService.askTsuviraWithAi(
+    {
+      profile: SAMPLE_PROFILE,
+      destinationIds: ["queenstown"],
+      question: "Make a day-by-day itinerary for Queenstown.",
+    },
+    { provider: itineraryProvider }
+  );
+  assert.equal(result.status, "error");
+  assert.equal(result.errorCode, "invalid-output");
+});

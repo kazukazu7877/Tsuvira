@@ -1,11 +1,24 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Compass,
+  Landmark,
+  Mountain,
+  Trees,
+  Waves,
+} from "lucide-react";
 import { BlurText } from "@/components/discovery/BlurText";
 import { DirectionalStepTransition } from "@/components/motion/MotionPrimitives";
 import { Button } from "@/components/ui/button";
 import { DISCOVERY_QUESTIONS } from "@/lib/discovery/questions";
-import type { QuestionDefinition } from "@/lib/discovery/types";
+import type {
+  MotivationOption,
+  QuestionDefinition,
+  SurroundingsOption,
+} from "@/lib/discovery/types";
 import { cn } from "@/lib/utils";
 
 interface QuestionShellProps {
@@ -15,6 +28,8 @@ interface QuestionShellProps {
   direction: "forward" | "backward";
   validationError: string | null;
   editingFromReview: boolean;
+  selectedSurroundings?: readonly SurroundingsOption[];
+  selectedMotivation?: MotivationOption | null;
   onSelectStep: (index: number) => void;
   onBack: () => void;
   onContinue: () => void;
@@ -22,8 +37,58 @@ interface QuestionShellProps {
   children: React.ReactNode;
 }
 
+function ResponseAccentMotif({
+  questionId,
+  surroundings,
+  motivation,
+}: {
+  questionId: string;
+  surroundings?: readonly SurroundingsOption[];
+  motivation?: MotivationOption | null;
+}) {
+  if (
+    questionId === "preferred-surroundings" &&
+    surroundings &&
+    surroundings.length > 0
+  ) {
+    const latest = surroundings[surroundings.length - 1];
+    const Icon =
+      latest === "mountains" || latest === "remote-nature"
+        ? Mountain
+        : latest === "beaches" || latest === "islands"
+          ? Waves
+          : latest === "forests-lakes"
+            ? Trees
+            : latest === "historic-towns"
+              ? Landmark
+              : Building2;
+
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex size-6 items-center justify-center rounded-full border border-border-strong bg-card text-atlantic transition-colors duration-200"
+      >
+        <Icon className="size-3.5" />
+      </span>
+    );
+  }
+
+  if (questionId === "primary-motivation" && motivation) {
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex size-6 items-center justify-center rounded-full border border-border-strong bg-card text-atlantic"
+      >
+        <Compass className="size-3.5" />
+      </span>
+    );
+  }
+
+  return null;
+}
+
 /**
- * Refined consultation shell for Q01–Q10 on Mountain Slate ground.
+ * Refined consultation shell for Q01–Q10 on pale glacier-blue paper.
  * Fits standard laptop/desktop viewports comfortably without floating panel noise.
  */
 export function QuestionShell({
@@ -33,6 +98,8 @@ export function QuestionShell({
   direction,
   validationError,
   editingFromReview,
+  selectedSurroundings,
+  selectedMotivation,
   onSelectStep,
   onBack,
   onContinue,
@@ -49,12 +116,19 @@ export function QuestionShell({
     >
       {/* Top progress header */}
       <div className="space-y-2.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="min-w-0 text-[13.5px] font-medium text-foreground-secondary">
-            <span className="tabular-nums text-slate">{formattedStep}</span>
-            <span className="mx-2 text-border-strong">—</span>
-            <span>{question.title}</span>
-          </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="min-w-0 text-[13.5px] font-medium text-foreground-secondary">
+              <span className="tabular-nums text-atlantic">{formattedStep}</span>
+              <span className="mx-2 text-border-strong">—</span>
+              <span>{question.title}</span>
+            </span>
+            <ResponseAccentMotif
+              questionId={question.id}
+              surroundings={selectedSurroundings}
+              motivation={selectedMotivation}
+            />
+          </div>
           <span
             aria-label={`Question ${question.stepNumber} of ${DISCOVERY_QUESTIONS.length}`}
             className="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-foreground-secondary"
